@@ -2,6 +2,7 @@ import { allPages } from "content-collections";
 import type { Page } from "content-collections";
 
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
+import { usesUpdatedAt } from "@/lib/uses";
 import { postUrl, writing } from "@/lib/writing";
 import type { Writing } from "@/lib/writing";
 import type { FileRouteTypes } from "@/src/routeTree.gen";
@@ -55,9 +56,12 @@ export interface SiteIndex {
 
 export const createSiteIndex = ({
   pages,
+  usesUpdatedAt: usesLastModified,
   writing: { posts },
 }: {
   pages: readonly Page[];
+  /** The latest uses changelog date, the sitemap date for /uses. */
+  usesUpdatedAt?: string;
   writing: Pick<Writing, "posts">;
 }): SiteIndex => ({
   feed: (builtAt) => `<?xml version="1.0" encoding="UTF-8"?>
@@ -88,7 +92,15 @@ export const createSiteIndex = ({
   sitemap: () => {
     const routes: SitemapEntry[] = Object.entries(ROUTES).flatMap(
       ([path, rule]) =>
-        rule ? [{ ...rule, url: new URL(path, SITE_URL).toString() }] : []
+        rule
+          ? [
+              {
+                ...rule,
+                lastModified: path === "/uses" ? usesLastModified : undefined,
+                url: new URL(path, SITE_URL).toString(),
+              },
+            ]
+          : []
     );
 
     const pageEntries: SitemapEntry[] = pages
@@ -114,4 +126,8 @@ export const createSiteIndex = ({
   },
 });
 
-export const siteIndex = createSiteIndex({ pages: allPages, writing });
+export const siteIndex = createSiteIndex({
+  pages: allPages,
+  usesUpdatedAt,
+  writing,
+});

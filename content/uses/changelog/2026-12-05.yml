@@ -1,0 +1,8 @@
+date: 2026-12-05
+changes:
+  - type: swapped
+    from: Wispr Flow
+    item: Superwhisper
+    note: Wispr Flow was getting expensive, so I tried the alternatives. Superwhisper lets me pick local or cloud models and write my own refinement prompts, which makes it far more configurable.
+  - type: added
+    item: Tern
