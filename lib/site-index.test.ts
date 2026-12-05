@@ -26,6 +26,7 @@ const siteIndex = createSiteIndex({
     ].map(pageFixture),
     pageFixture("colophon"),
   ],
+  usesUpdatedAt: "2026-10-25T00:00:00.000Z",
   writing: createWriting([
     postFixture({
       updatedAt: "2025-05-05T00:00:00.000Z",
@@ -73,17 +74,19 @@ describe("sitemap", () => {
   });
 
   it.each([
-    { slug: "older", lastModified: ["2025-05-05T00:00:00.000Z"] },
-    { slug: "newer", lastModified: [] },
+    { path: "/writing/older", lastModified: ["2025-05-05T00:00:00.000Z"] },
+    { path: "/writing/newer", lastModified: [] },
+    { path: "/uses", lastModified: ["2026-10-25T00:00:00.000Z"] },
+    { path: "/about", lastModified: [] },
   ])(
-    "uses only explicit modification dates for $slug",
-    ({ slug, lastModified }) => {
-      const postEntries = entries.filter((entry) =>
-        xmlElements(entry, "loc").includes(`https://johnie.se/writing/${slug}`)
+    "uses only explicit modification dates for $path",
+    ({ path, lastModified }) => {
+      const pathEntries = entries.filter((entry) =>
+        xmlElements(entry, "loc").includes(`https://johnie.se${path}`)
       );
 
       expect(
-        postEntries.map((entry) => xmlElements(entry, "lastmod"))
+        pathEntries.map((entry) => xmlElements(entry, "lastmod"))
       ).toStrictEqual([lastModified]);
     }
   );
