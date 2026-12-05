@@ -1,0 +1,41 @@
+date: 2026-10-25
+summary: Rebuilt the page and refreshed every section, including a new AI & Agents section.
+changes:
+  - type: swapped
+    from: 'MacBook Pro 14" (2023)'
+    item: 'MacBook Pro 16" (M3 Pro)'
+  - type: swapped
+    from: 'Dell UltraSharp 32" 4K Monitor'
+    item: Apple Studio Display XDR
+  - type: swapped
+    from: Logitech MX Master 3S
+    item: Logitech MX Anywhere 3S
+  - type: swapped
+    from: VSCode
+    item: Zed
+  - type: swapped
+    from: Warp
+    item: Ghostty
+  - type: swapped
+    from: Fira Code
+    item: MonoLisa
+  - type: swapped
+    from: CleanShot X
+    item: Shottr
+  - type: swapped
+    from: Vercel
+    item: Cloudflare
+  - type: removed
+    item: Supermaven
+  - type: removed
+    item: Bartender
+  - type: removed
+    item: Linear
+  - type: removed
+    item: Routine
+  - type: removed
+    item: Supabase
+  - type: removed
+    item: Resend
+  - type: removed
+    item: Headway
