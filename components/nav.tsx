@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LayoutGroup, motion } from "framer-motion";
+import { LayoutGroup, m } from "framer-motion";
 import type { MouseEvent } from "react";
 
 import {
@@ -37,7 +37,7 @@ const Navigation = () => {
               {({ isActive }) => (
                 <span className="relative px-3 py-1">
                   {isActive ? (
-                    <motion.div
+                    <m.div
                       initial={false}
                       className="dark:bg-muted absolute inset-0 h-full rounded-md bg-neutral-200"
                       layoutId="sidebar"

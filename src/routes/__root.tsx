@@ -5,7 +5,7 @@ import {
   Outlet,
   Scripts,
 } from "@tanstack/react-router";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import type { ReactNode } from "react";
 
 import { CommandPaletteProvider } from "@/components/command-palette/provider";
@@ -19,6 +19,11 @@ import { CurrentYearContext } from "@/lib/current-year";
 import { getSpotifySong } from "@/lib/spotify.functions";
 
 import appCss from "../styles/globals.css?url";
+
+// Keeps motion's animation features (~120 kB) out of the entry chunk; module
+// scope keeps the loader identity stable across renders.
+const loadMotionFeatures = () =>
+  import("@/lib/motion-features").then((mod) => mod.default);
 
 const RootDocument = ({ children }: { children: ReactNode }) => (
   <html className="dark" lang="en">
@@ -37,31 +42,33 @@ const RootLayout = () => {
 
   return (
     <MotionConfig reducedMotion="user">
-      <CurrentYearContext value={year}>
-        <CommandPaletteProvider>
-          <a
-            className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4 focus:text-black dark:focus:bg-black dark:focus:text-white"
-            href="#main-content"
-          >
-            Skip to content
-          </a>
-          <div className="mx-auto w-full px-4 text-neutral-700 md:max-w-170 dark:text-neutral-300">
-            <div className="flex min-h-dvh w-full flex-col justify-between">
-              <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-6 py-8 text-neutral-700 md:py-16 dark:text-neutral-300">
-                <Link rel="home" to="/">
-                  <Logo />
-                </Link>
-                <Navigation />
-              </header>
-              <main id="main-content">
-                <Outlet />
-              </main>
-              <Footer song={song} />
+      <LazyMotion features={loadMotionFeatures} strict>
+        <CurrentYearContext value={year}>
+          <CommandPaletteProvider>
+            <a
+              className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4 focus:text-black dark:focus:bg-black dark:focus:text-white"
+              href="#main-content"
+            >
+              Skip to content
+            </a>
+            <div className="mx-auto w-full px-4 text-neutral-700 md:max-w-170 dark:text-neutral-300">
+              <div className="flex min-h-dvh w-full flex-col justify-between">
+                <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-6 py-8 text-neutral-700 md:py-16 dark:text-neutral-300">
+                  <Link rel="home" to="/">
+                    <Logo />
+                  </Link>
+                  <Navigation />
+                </header>
+                <main id="main-content">
+                  <Outlet />
+                </main>
+                <Footer song={song} />
+              </div>
             </div>
-          </div>
-          <Toaster />
-        </CommandPaletteProvider>
-      </CurrentYearContext>
+            <Toaster />
+          </CommandPaletteProvider>
+        </CurrentYearContext>
+      </LazyMotion>
     </MotionConfig>
   );
 };
