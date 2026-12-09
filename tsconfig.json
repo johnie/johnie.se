@@ -24,6 +24,7 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
+    ".cloudflare/types/index.d.ts",
     ".content-collections/generated",
     "**/*.d.ts",
     "types/**/*.d.ts"

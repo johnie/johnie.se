@@ -3,7 +3,7 @@ import {
   generateSQLiteMigration,
 } from "drizzle-kit/api";
 import { getTableName } from "drizzle-orm";
-import { getPlatformProxy } from "wrangler";
+import { Miniflare } from "miniflare";
 
 import { createDatabase } from "@/lib/db/database";
 import type { Database } from "@/lib/db/database";
@@ -18,9 +18,27 @@ export interface LocalDatabase {
 
 /** In-memory D1 with schema reset for isolated tests in one Worker runtime. */
 export const createLocalDatabase = async (): Promise<LocalDatabase> => {
-  const proxy = await getPlatformProxy<{ DB: D1Database }>({ persist: false });
+  const runtime = new Miniflare({
+    workers: [
+      {
+        config: {
+          compatibilityDate: "2026-10-01",
+          env: { DB: { type: "d1" } },
+          manifest: {
+            mainModule: "index.js",
+            modules: {
+              "index.js": { contents: "export default {};", type: "esm" },
+            },
+          },
+          name: "d1-test",
+        },
+      },
+    ],
+  });
 
   try {
+    const binding = await runtime.getD1Database("DB");
+
     const statements = await generateSQLiteMigration(
       await generateSQLiteDrizzleJson({}),
       await generateSQLiteDrizzleJson({ spotify, views })
@@ -31,21 +49,21 @@ export const createLocalDatabase = async (): Promise<LocalDatabase> => {
         (table) => `DROP TABLE IF EXISTS "${getTableName(table)}"`
       ),
       ...statements,
-    ].map((statement) => proxy.env.DB.prepare(statement));
+    ].map((statement) => binding.prepare(statement));
 
     const reset = async () => {
-      await proxy.env.DB.batch(resetStatements);
+      await binding.batch(resetStatements);
     };
 
     await reset();
 
     return {
-      db: createDatabase(proxy.env.DB),
-      dispose: () => proxy.dispose(),
+      db: createDatabase(binding),
+      dispose: () => runtime.dispose(),
       reset,
     };
   } catch (error) {
-    await proxy.dispose();
+    await runtime.dispose();
     throw error;
   }
 };

@@ -9,3 +9,9 @@ This is my portfolio and personal website, where I share my work, projects, writ
 ## Colophon
 
 I built this site with [TanStack Start](https://tanstack.com/start), React, TypeScript, and Tailwind CSS. It runs on [Cloudflare Workers](https://workers.cloudflare.com), with icons from [Phosphor](https://phosphoricons.com).
+
+## Cloudflare
+
+Run `pnpm run deploy` to deploy to `johnie.se`. Run `pnpm exec cf previews deploy` to deploy a branch preview. Previews do not use production D1, so view counts and Spotify listening history are unavailable there.
+
+Keep local Spotify credentials in `.dev.vars` and production credentials in the Worker's Variables and Secrets settings.

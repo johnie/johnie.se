@@ -3,9 +3,7 @@
  * Spotify refresh tokens expire 6 months after authorization, so rerun this
  * when Now playing logs `invalid_grant`.
  *
- * The refresh token is the only stdout output; instructions go to stderr so
- * `pnpm -s spotify:auth | pnpm exec wrangler secret put SPOTIFY_API_REFRESH_TOKEN`
- * works.
+ * The refresh token is the only stdout output. Instructions go to stderr.
  */
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
@@ -90,7 +88,7 @@ const completeAuthorization = async (url: URL, response: ServerResponse) => {
       [
         "",
         "Store the refresh token above:",
-        "  production: pnpm exec wrangler secret put SPOTIFY_API_REFRESH_TOKEN",
+        "  production: update SPOTIFY_API_REFRESH_TOKEN in the johnie Worker's Variables and Secrets settings",
         "  local:      SPOTIFY_API_REFRESH_TOKEN=<token> in .dev.vars",
         `It expires around ${expiryDate()}; rerun pnpm spotify:auth before then.`,
       ].join("\n")

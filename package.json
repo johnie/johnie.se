@@ -5,13 +5,13 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "cf-typegen": "wrangler types",
+    "cf-typegen": "cf workers types",
     "check": "ultracite check",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
-    "deploy": "vite build && wrangler deploy",
+    "deploy": "cf deploy",
     "dev": "vite dev",
     "fix": "ultracite fix",
     "prepare": "lefthook install",
@@ -19,7 +19,7 @@
     "spotify:auth": "node --env-file-if-exists=.dev.vars scripts/spotify-auth.ts",
     "test": "vitest run --project unit",
     "test:seo": "vitest run --project seo --testTimeout=60000",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "cf workers types && tsc --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -42,7 +42,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.72.1",
+    "@cloudflare/vite-plugin": "^2.0.0-rc.10",
     "@content-collections/core": "^0.15.5",
     "@content-collections/vite": "^0.3.2",
     "@mdx-js/rollup": "^3.1.1",
@@ -54,9 +54,11 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "cf": "1.0.0-rc.9",
     "drizzle-kit": "^0.31.11",
     "esbuild": "^0.28.2",
     "lefthook": "^2.3.1",
+    "miniflare": "5.20261203.0-beta",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "remark-frontmatter": "^5.0.0",
@@ -64,8 +66,7 @@
     "typescript": "^7.0.2",
     "ultracite": "8.3.2",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": "26.x"
