@@ -82,4 +82,14 @@ describe("View counts", () => {
     await viewCounts.increment("a");
     await expect(viewCounts.all()).resolves.toStrictEqual({});
   });
+
+  it("does not record views when a preview has no database binding", async () => {
+    const viewCounts = createViewCounts({
+      cache: createEdgeCache(createMemoryCacheStore()),
+      db: undefined,
+    });
+
+    await viewCounts.increment("a");
+    await expect(viewCounts.all()).resolves.toStrictEqual({});
+  });
 });

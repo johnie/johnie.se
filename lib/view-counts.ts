@@ -25,9 +25,13 @@ export const createViewCounts = ({
   db,
 }: {
   cache: EdgeCache;
-  db: Database;
+  db: Database | undefined;
 }): ViewCountsModule => ({
   all: async () => {
+    if (!db) {
+      return {};
+    }
+
     try {
       return await cache(COUNTS_CACHE_KEY, COUNTS_TTL_SECONDS, async () => {
         const rows = await db
@@ -49,6 +53,10 @@ export const createViewCounts = ({
     }
   },
   increment: async (slug) => {
+    if (!db) {
+      return;
+    }
+
     try {
       await db
         .insert(views)

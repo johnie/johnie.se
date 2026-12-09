@@ -98,6 +98,17 @@ describe("Now playing", () => {
     await expect(songLog.latest()).resolves.toStrictEqual(GET_LUCKY);
   });
 
+  it("shows live playback without a database and has no history to fall back to", async () => {
+    const songLog = createSongLog(undefined);
+
+    await expect(
+      nowPlaying(playerReturning(playback()), songLog)()
+    ).resolves.toStrictEqual({ ...GET_LUCKY, isPlaying: true });
+    await expect(
+      nowPlaying(playerReturning(null), songLog)()
+    ).resolves.toBeNull();
+  });
+
   it.each([
     ["nothing is reported", null],
     ["playback is paused", playback({ isPlaying: false })],
