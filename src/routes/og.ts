@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { renderOgImage } from "@/lib/og.server";
-
 export const Route = createFileRoute("/og")({
   server: {
     handlers: {
-      GET: ({ request }) => renderOgImage(request),
+      GET: async ({ request }) => {
+        // Satori, opentype.js and resvg only load when an OG image is requested.
+        const { renderOgImage } = await import("@/lib/og.server");
+
+        return renderOgImage(request);
+      },
     },
   },
 });
