@@ -9,11 +9,11 @@ export default defineConfig({
       {
         extends: true,
         plugins: [contentCollections()],
-        test: { include: ["lib/**/*.test.ts"], name: "unit" },
+        test: { include: ["test/**/*.test.ts"], name: "unit" },
       },
       {
         extends: true,
-        test: { include: ["scripts/seo.test.mjs"], name: "seo" },
+        test: { include: ["test/seo.test.mjs"], name: "seo" },
       },
     ],
   },

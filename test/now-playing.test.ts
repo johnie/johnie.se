@@ -20,8 +20,8 @@ import type {
 import {
   createLocalDatabase,
   createMemoryCacheStore,
-} from "@/lib/testing/local-runtime";
-import type { LocalDatabase } from "@/lib/testing/local-runtime";
+} from "@/test/helpers/local-runtime";
+import type { LocalDatabase } from "@/test/helpers/local-runtime";
 
 const GET_LUCKY = {
   album: "RAM",
