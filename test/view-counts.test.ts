@@ -10,12 +10,12 @@ import {
 } from "vitest";
 
 import { createEdgeCache } from "@/lib/edge-cache";
+import { createViewCounts } from "@/lib/view-counts";
 import {
   createLocalDatabase,
   createMemoryCacheStore,
-} from "@/lib/testing/local-runtime";
-import type { LocalDatabase } from "@/lib/testing/local-runtime";
-import { createViewCounts } from "@/lib/view-counts";
+} from "@/test/helpers/local-runtime";
+import type { LocalDatabase } from "@/test/helpers/local-runtime";
 
 describe("View counts", () => {
   let database: LocalDatabase;
@@ -78,6 +78,16 @@ describe("View counts", () => {
     const { db, viewCounts } = setup();
 
     await db.run(sql`DROP TABLE "VIEWS"`);
+
+    await viewCounts.increment("a");
+    await expect(viewCounts.all()).resolves.toStrictEqual({});
+  });
+
+  it("does not record views when a preview has no database binding", async () => {
+    const viewCounts = createViewCounts({
+      cache: createEdgeCache(createMemoryCacheStore()),
+      db: undefined,
+    });
 
     await viewCounts.increment("a");
     await expect(viewCounts.all()).resolves.toStrictEqual({});

@@ -2,4 +2,4 @@ import { env } from "cloudflare:workers";
 
 import { createDatabase } from "@/lib/db/database";
 
-export const db = createDatabase(env.DB);
+export const db = env.DB ? createDatabase(env.DB) : undefined;

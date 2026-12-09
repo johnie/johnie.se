@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { PostSchema } from "@/lib/content-schema";
-import { postFixture } from "@/lib/testing/content-fixtures";
 import { createWriting, postHead, postJsonLd } from "@/lib/writing";
+import { postFixture } from "@/test/helpers/content-fixtures";
 
 const meta = (head: ReturnType<typeof postHead>, property: string) =>
   head.meta

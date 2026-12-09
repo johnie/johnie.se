@@ -11,8 +11,12 @@ export interface SongLog {
   record: (song: Song) => Promise<void>;
 }
 
-export const createSongLog = (db: Database): SongLog => ({
+export const createSongLog = (db: Database | undefined): SongLog => ({
   latest: async () => {
+    if (!db) {
+      return null;
+    }
+
     const [song] = await db
       .select({
         album: spotify.album,
@@ -27,6 +31,10 @@ export const createSongLog = (db: Database): SongLog => ({
     return song ?? null;
   },
   record: async (song) => {
+    if (!db) {
+      return;
+    }
+
     await db
       .insert(spotify)
       .values(song)

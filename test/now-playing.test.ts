@@ -20,8 +20,8 @@ import type {
 import {
   createLocalDatabase,
   createMemoryCacheStore,
-} from "@/lib/testing/local-runtime";
-import type { LocalDatabase } from "@/lib/testing/local-runtime";
+} from "@/test/helpers/local-runtime";
+import type { LocalDatabase } from "@/test/helpers/local-runtime";
 
 const GET_LUCKY = {
   album: "RAM",
@@ -96,6 +96,17 @@ describe("Now playing", () => {
       nowPlaying(playerReturning(playback()), songLog)()
     ).resolves.toStrictEqual({ ...GET_LUCKY, isPlaying: true });
     await expect(songLog.latest()).resolves.toStrictEqual(GET_LUCKY);
+  });
+
+  it("shows live playback without a database and has no history to fall back to", async () => {
+    const songLog = createSongLog(undefined);
+
+    await expect(
+      nowPlaying(playerReturning(playback()), songLog)()
+    ).resolves.toStrictEqual({ ...GET_LUCKY, isPlaying: true });
+    await expect(
+      nowPlaying(playerReturning(null), songLog)()
+    ).resolves.toBeNull();
   });
 
   it.each([

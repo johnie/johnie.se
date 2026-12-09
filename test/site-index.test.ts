@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { createSiteIndex } from "@/lib/site-index";
-import { pageFixture, postFixture } from "@/lib/testing/content-fixtures";
 import { createWriting } from "@/lib/writing";
+import { pageFixture, postFixture } from "@/test/helpers/content-fixtures";
 
 const xmlElements = (xml: string, tag: string): string[] =>
   [
