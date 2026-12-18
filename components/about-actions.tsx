@@ -1,7 +1,7 @@
-import { CopyIcon, FileImageIcon } from "@phosphor-icons/react";
+import { CopyIcon, FileImageIcon, FilePdfIcon } from "@phosphor-icons/react";
 
 import { toast } from "@/components/ui/toast";
-import { HEADSHOT_URL } from "@/lib/constants";
+import { HEADSHOT_DOWNLOAD_URL, RESUME_URL } from "@/lib/constants";
 
 const downloadHeadshot = () => {
   toast.add({ title: "Downloading headshot", type: "success" });
@@ -33,7 +33,7 @@ export const AboutActions = ({
   longBio: string;
   shortBio: string;
 }) => (
-  <div className="flex flex-wrap items-center justify-between md:-ml-4 md:justify-start">
+  <div className="-ml-4 grid justify-items-start sm:grid-cols-[max-content_max-content] sm:gap-x-4">
     <button
       className={ACTION_CLASS_NAME}
       onClick={() => copyBio(shortBio)}
@@ -42,7 +42,6 @@ export const AboutActions = ({
       <CopyIcon className="mr-2 text-current" size={18} />
       Copy short bio
     </button>
-    <span className="mx-0 md:mx-4">•</span>
     <button
       className={ACTION_CLASS_NAME}
       onClick={() => copyBio(longBio)}
@@ -51,15 +50,23 @@ export const AboutActions = ({
       <CopyIcon className="mr-2 text-current" size={18} />
       Copy long bio
     </button>
-    <span className="mx-0 md:mx-4">•</span>
     <a
       className={`${ACTION_CLASS_NAME} no-underline`}
       download
-      href={HEADSHOT_URL}
+      href={HEADSHOT_DOWNLOAD_URL}
       onClick={downloadHeadshot}
     >
       <FileImageIcon className="mr-2 text-current" size={18} />
       Download headshot
+    </a>
+    <a
+      className={`${ACTION_CLASS_NAME} no-underline`}
+      href={RESUME_URL}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      <FilePdfIcon className="mr-2 text-current" size={18} />
+      View résumé (PDF)
     </a>
   </div>
 );

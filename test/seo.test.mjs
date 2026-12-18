@@ -325,7 +325,12 @@ describe("SEO", () => {
   });
 
   it.each([
-    { path: "/about", src: "/images/johnie-omni.jpg", width: 648, height: 432 },
+    {
+      path: "/about",
+      src: "/images/johnie-hjelm-headshot.webp",
+      width: 848,
+      height: 1264,
+    },
     {
       path: "/writing/de-clutter-your-inbox-organize-your-newsletters-with-instapaper",
       src: "/images/writing/instapaper.png",
