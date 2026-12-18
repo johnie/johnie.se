@@ -329,7 +329,7 @@ describe("SEO", () => {
       path: "/about",
       src: "/images/johnie-hjelm-headshot.webp",
       width: 848,
-      height: 1264,
+      height: 848,
     },
     {
       path: "/writing/de-clutter-your-inbox-organize-your-newsletters-with-instapaper",

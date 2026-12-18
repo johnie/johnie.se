@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Mdx } from "@/components/mdx";
 import {
-  CONTENT_IMAGE_SIZES,
   HEADSHOT_URL,
   SITE_DESCRIPTION,
   SITE_NAME,
@@ -37,24 +36,29 @@ const About = () => {
   return (
     <div>
       <script type="application/ld+json">{personSchemaJson}</script>
-      <h1 className="mb-8 bg-linear-to-r from-neutral-800 to-neutral-500 bg-clip-text text-3xl font-semibold text-transparent dark:from-neutral-100 dark:to-neutral-300">
-        {page.title}
-      </h1>
-      <article className="prose prose-quoteless prose-neutral dark:prose-invert">
-        <div className="mb-4 w-full">
+      <article>
+        <header className="mb-10 grid gap-6 md:-mr-8 md:mb-12 md:grid-cols-[1fr_auto] md:items-center md:gap-10 lg:-mr-12">
           <img
             alt={SITE_NAME}
-            className="h-auto w-full rounded"
+            className="h-auto w-[36vw] max-w-40 rounded-lg md:order-last md:w-64 md:max-w-none"
             decoding="async"
             fetchPriority="high"
-            height={1264}
+            height={848}
             loading="eager"
-            sizes={CONTENT_IMAGE_SIZES}
+            sizes="(min-width: 48rem) 16rem, min(36vw, 10rem)"
             src={HEADSHOT_URL}
             width={848}
           />
+          <div>
+            <h1 className="max-w-[10em] bg-linear-to-r from-neutral-800 to-neutral-500 bg-clip-text text-3xl font-semibold tracking-tight text-balance text-transparent md:text-4xl dark:from-neutral-100 dark:to-neutral-300">
+              {page.title}
+            </h1>
+            <p className="mt-5 leading-7 text-pretty">{page.intro}</p>
+          </div>
+        </header>
+        <div className="prose prose-quoteless prose-neutral dark:prose-invert">
+          <Mdx path={page.mdxPath} />
         </div>
-        <Mdx path={page.mdxPath} />
       </article>
     </div>
   );

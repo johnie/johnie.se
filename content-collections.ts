@@ -37,6 +37,7 @@ const Page = defineCollection({
   name: "Page",
   schema: z.object({
     content: z.string(),
+    intro: z.string().optional(),
     summary: z.string(),
     title: z.string(),
   }),
