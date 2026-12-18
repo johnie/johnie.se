@@ -9,4 +9,8 @@ export const SITE_DESCRIPTION =
 export const CONTENT_IMAGE_SIZES =
   "(min-width: 768px) 648px, calc(100vw - 32px)";
 
-export const HEADSHOT_URL = "/images/johnie-omni.jpg";
+export const HEADSHOT_URL = "/images/johnie-hjelm-headshot.webp";
+export const HEADSHOT_DOWNLOAD_URL = "/images/johnie-hjelm-headshot.png";
+
+export const RESUME_URL =
+  "https://storage.johnie.se/Johnie%20Hjelm%20-%20Resume.pdf";

@@ -47,11 +47,11 @@ const About = () => {
             className="h-auto w-full rounded"
             decoding="async"
             fetchPriority="high"
-            height={432}
+            height={1264}
             loading="eager"
             sizes={CONTENT_IMAGE_SIZES}
             src={HEADSHOT_URL}
-            width={648}
+            width={848}
           />
         </div>
         <Mdx path={page.mdxPath} />
