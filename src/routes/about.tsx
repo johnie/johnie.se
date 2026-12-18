@@ -40,12 +40,12 @@ const About = () => {
         <header className="mb-10 grid gap-6 md:-mr-8 md:mb-12 md:grid-cols-[1fr_auto] md:items-center md:gap-10 lg:-mr-12">
           <img
             alt={SITE_NAME}
-            className="h-auto w-[36vw] max-w-40 rounded-lg md:order-last md:w-64 md:max-w-none"
+            className="h-auto w-full rounded-lg md:order-last md:w-64"
             decoding="async"
             fetchPriority="high"
             height={848}
             loading="eager"
-            sizes="(min-width: 48rem) 16rem, min(36vw, 10rem)"
+            sizes="(min-width: 48rem) 16rem, calc(100vw - 2rem)"
             src={HEADSHOT_URL}
             width={848}
           />
