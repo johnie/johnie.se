@@ -13,6 +13,9 @@ export default defineConfig((ctx) => ({
       DB: ctx.isPreview
         ? undefined
         : bindings.d1({ id: d1DatabaseId, name: "johnie" }),
+      SPOTIFY_API_CLIENT_ID: bindings.secret(),
+      SPOTIFY_API_CLIENT_SECRET: bindings.secret(),
+      SPOTIFY_API_REFRESH_TOKEN: bindings.secret(),
     },
     name: "johnie",
     observability: { enabled: true },
