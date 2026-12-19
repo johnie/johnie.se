@@ -1,3 +1,4 @@
+import interLatinWoff2 from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import {
   createRootRoute,
   HeadContent,
@@ -109,6 +110,13 @@ export const Route = createRootRoute({
       { name: "twitter:title", content: SITE_NAME },
     ],
     links: [
+      {
+        rel: "preload",
+        href: interLatinWoff2,
+        as: "font",
+        type: "font/woff2",
+        crossOrigin: "anonymous",
+      },
       { rel: "icon", href: "/favicon.ico" },
       { rel: "author", href: SITE_URL },
       {

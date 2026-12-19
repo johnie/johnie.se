@@ -8,8 +8,19 @@
 
 @custom-variant reduced-transparency (@media (prefers-reduced-transparency: reduce));
 
+@font-face {
+  font-family: "Inter Variable Fallback";
+  src: local("Arial");
+  ascent-override: 92.26%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+  size-adjust: 105%;
+}
+
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:
+    "Inter Variable", "Inter Variable Fallback", ui-sans-serif, system-ui,
+    sans-serif;
   --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
   --background-image-gradient-conic: conic-gradient(
     from 180deg at 50% 50%,
