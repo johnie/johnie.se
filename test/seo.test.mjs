@@ -333,7 +333,7 @@ describe("SEO", () => {
     },
     {
       path: "/writing/de-clutter-your-inbox-organize-your-newsletters-with-instapaper",
-      src: "/images/writing/instapaper.png",
+      src: "/images/writing/instapaper.webp",
       width: 1280,
       height: 720,
     },
