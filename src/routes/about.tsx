@@ -47,6 +47,7 @@ const About = () => {
             loading="eager"
             sizes="(min-width: 48rem) 16rem, calc(100vw - 2rem)"
             src={HEADSHOT_URL}
+            srcSet={`/images/johnie-hjelm-headshot-512.webp 512w, /images/johnie-hjelm-headshot-680.webp 680w, ${HEADSHOT_URL} 848w`}
             width={848}
           />
           <div>
