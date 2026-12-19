@@ -46,3 +46,6 @@ migrations
 !.env.example
 .cloudflare/
 node_modules/
+.lh/
+test-results/
+playwright-report/
