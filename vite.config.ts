@@ -45,7 +45,13 @@ export default defineConfig({
     contentCollections(),
     tailwindcss(),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
-    tanstackStart(),
+    tanstackStart({
+      server: {
+        build: {
+          inlineCss: true,
+        },
+      },
+    }),
     react({ include: /\.(?:mdx|js|jsx|ts|tsx)$/u }),
   ],
   preview: { port: 3000 },

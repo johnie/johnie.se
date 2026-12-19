@@ -18,7 +18,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { CurrentYearContext } from "@/lib/current-year";
 import { getSpotifySong } from "@/lib/spotify.functions";
 
-import appCss from "../styles/globals.css?url";
+import "../styles/globals.css";
 
 // Keeps motion's animation features (~120 kB) out of the entry chunk; module
 // scope keeps the loader identity stable across renders.
@@ -109,7 +109,6 @@ export const Route = createRootRoute({
       { name: "twitter:title", content: SITE_NAME },
     ],
     links: [
-      { rel: "stylesheet", href: appCss },
       { rel: "icon", href: "/favicon.ico" },
       { rel: "author", href: SITE_URL },
       {
