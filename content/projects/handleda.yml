@@ -1,0 +1,7 @@
+name: Handleda
+description: Open playbook for leading your own personal assistants.
+url: https://handleda.nu
+projectType: web
+image: /handleda.svg
+order: 2
+active: true
