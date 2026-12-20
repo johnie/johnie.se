@@ -7,10 +7,8 @@ const SHORT_BIO =
   "Johnie Hjelm is Head of Engineering at Omni. A self-taught developer living with spinal muscular atrophy, he writes and speaks about engineering leadership, inclusive teams, and AI as assistive technology.";
 
 const BioQuote = ({ text }: { text: string }) => (
-  <blockquote className="my-4 border-l-2 border-neutral-500 pl-6 dark:border-neutral-200">
-    <p className="leading-[25px] text-neutral-500 italic dark:text-neutral-400">
-      {text}
-    </p>
+  <blockquote className="border-heading my-4 border-l-2 pl-6">
+    <p className="text-muted-foreground leading-6.25 italic">{text}</p>
   </blockquote>
 );
 
@@ -20,16 +18,14 @@ export const Bio = () => {
 
   return (
     <>
-      <h3 className="mt-10 mb-4 text-xl text-neutral-800 dark:text-neutral-200">
-        Bio
-      </h3>
-      <p className="leading-[25px] text-neutral-500 dark:text-neutral-400">
+      <h3 className="text-heading mt-10 mb-4 text-xl">Bio</h3>
+      <p className="text-muted-foreground leading-6.25">
         This is made for journalists, podcast hosts, and event organizers to
         copy-and-paste.
       </p>
-      <h4 className="mt-6 text-neutral-800 dark:text-neutral-200">Short</h4>
+      <h4 className="text-heading mt-6">Short</h4>
       <BioQuote text={SHORT_BIO} />
-      <h4 className="mt-6 text-neutral-800 dark:text-neutral-200">Long</h4>
+      <h4 className="text-heading mt-6">Long</h4>
       <BioQuote text={longBio} />
       <AboutActions longBio={longBio} shortBio={SHORT_BIO} />
     </>

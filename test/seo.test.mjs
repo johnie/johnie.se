@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 
 import { assert, describe, it } from "vitest";
+import { z } from "zod";
 
 const baseUrl = process.env.SEO_BASE_URL ?? "http://localhost:3000";
 const siteUrl = "https://johnie.se";
@@ -142,7 +143,7 @@ const assertIndexablePageMarkup = (html, canonical) => {
     : ({ "/": ["WebSite"], "/about": ["Person"] }[canonical.pathname] ?? []);
 
   assert.deepEqual(
-    schemas.map((schema) => schema["@type"]).toSorted(),
+    schemas.map((schema) => z.string().parse(schema["@type"])).toSorted(),
     expectedSchemas.toSorted()
   );
 

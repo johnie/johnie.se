@@ -1,31 +1,36 @@
-import { Await, createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Suspense, useEffect } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 
 import { Mdx } from "@/components/mdx";
 import { Views } from "@/components/views";
+import { assertFound } from "@/lib/found";
 import { preloadMdx } from "@/lib/mdx-modules";
 import { cn, formatDate } from "@/lib/utils";
 import { getViewCounts, incrementView } from "@/lib/views.functions";
 import { postHead, postJsonLd, writing } from "@/lib/writing";
 
-const ArticleViews = ({ count, slug }: { count: number; slug: string }) => {
-  useEffect(() => {
-    incrementView({ data: { slug } }).catch(() => null);
-  }, [slug]);
-
-  return <Views count={count} />;
+const recordView = async (slug: string) => {
+  try {
+    await incrementView({ data: { slug } });
+  } catch (error) {
+    console.error("Failed to record view:", error);
+  }
 };
 
 const Post = () => {
   const { post, viewCounts } = Route.useLoaderData();
   const jsonLd = postJsonLd(post);
 
+  useEffect(() => {
+    void recordView(post.slug);
+  }, [post.slug]);
+
   return (
     <section>
       <script type="application/ld+json">{jsonLd.blogPosting}</script>
       <script type="application/ld+json">{jsonLd.breadcrumbs}</script>
       <Link
-        className="relative mb-4 inline-block text-sm font-semibold text-neutral-600 transition-colors duration-150 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200"
+        className="text-muted-foreground hover:text-heading relative mb-4 inline-block text-sm font-semibold transition-colors duration-150"
         to="/writing"
       >
         <svg
@@ -45,25 +50,23 @@ const Post = () => {
         </svg>
         <span>Writing</span>
       </Link>
-      <h1 className="title bg-linear-to-r from-neutral-800 to-neutral-500 bg-clip-text text-3xl font-bold tracking-[-0.02em] text-transparent dark:from-neutral-100 dark:to-neutral-300">
+      <h1 className="from-strong to-body tracking-title bg-linear-to-r bg-clip-text text-3xl font-bold text-transparent">
         {post.title}
       </h1>
-      <div className="mt-2 mb-8 flex items-center justify-between text-sm text-neutral-600 dark:text-neutral-400">
+      <div className="text-muted-foreground mt-2 mb-8 flex items-center justify-between text-sm">
         <p>{formatDate(post.publishedAt)}</p>
         <div className="flex gap-2">
           <p>{post.readingTime}</p>
           <span>•</span>
-          <Suspense fallback={<p className="h-5" />}>
-            <Await promise={viewCounts}>
-              {(counts) => (
-                <ArticleViews count={counts[post.slug] ?? 0} slug={post.slug} />
-              )}
-            </Await>
-          </Suspense>
+          <Views
+            counts={viewCounts}
+            fallback={<p className="h-5" />}
+            slug={post.slug}
+          />
         </div>
       </div>
       <article
-        className={cn("prose prose-quoteless prose-neutral dark:prose-invert", {
+        className={cn("prose prose-neutral dark:prose-invert", {
           leadertext: post.leading,
         })}
       >
@@ -77,9 +80,7 @@ export const Route = createFileRoute("/writing/$slug")({
   loader: async ({ params }) => {
     const post = writing.find(params.slug);
 
-    if (!post) {
-      throw notFound();
-    }
+    assertFound(post);
 
     const viewCounts = getViewCounts();
     await preloadMdx(post.mdxPath);

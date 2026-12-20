@@ -54,9 +54,31 @@
   --color-card: hsl(var(--card));
   --color-card-foreground: hsl(var(--card-foreground));
 
+  --color-strong: var(--color-neutral-100);
+  --color-heading: var(--color-neutral-200);
+  --color-body: var(--color-neutral-300);
+  --color-faint: var(--color-neutral-500);
+  --color-edge: var(--color-neutral-700);
+  --color-surface: var(--color-neutral-900);
+  --color-divider: var(--color-neutral-900);
+
+  --color-success: var(--color-emerald-400);
+  --color-info: var(--color-sky-400);
+  --color-warning: var(--color-amber-400);
+  --color-error: var(--color-red-400);
+  --color-spotify: #1db954;
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
+  --radius-logo: 10px;
+  --radius-icon: 13px;
+
+  --text-2xs: 10px;
+  --text-caption: 13px;
+
+  --tracking-heading: -0.01em;
+  --tracking-title: -0.02em;
 
   /* Enter decelerates; exit uses the mirrored curve so both paths match. */
   --animate-overlay-in: overlay-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -107,6 +129,15 @@
       opacity: 0;
     }
   }
+}
+
+@utility transition-collapse {
+  transition-property: height, opacity;
+  transition-timing-function: var(
+    --tw-ease,
+    var(--default-transition-timing-function)
+  );
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 @utility container {

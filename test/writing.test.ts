@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
 import { PostSchema } from "@/lib/content-schema";
 import { createWriting, postHead, postJsonLd } from "@/lib/writing";
-import { postFixture } from "@/test/helpers/content-fixtures";
+import { postFixture } from "@/test/helpers/content.fixture";
 
 const meta = (head: ReturnType<typeof postHead>, property: string) =>
   head.meta
@@ -12,6 +13,17 @@ const meta = (head: ReturnType<typeof postHead>, property: string) =>
         ("name" in tag && tag.name === property)
     )
     .map((tag) => tag.content);
+
+const blogPostingSchema = z.object({
+  dateModified: z.string().optional(),
+  datePublished: z.string(),
+  headline: z.string(),
+  image: z.string(),
+  url: z.string(),
+});
+
+const parseBlogPosting = (json: string) =>
+  blogPostingSchema.parse(JSON.parse(json));
 
 describe("Post frontmatter", () => {
   const requiredFields = {
@@ -69,9 +81,11 @@ describe(createWriting, () => {
 
     try {
       process.env.TZ = "Asia/Tokyo";
+
       expect(new Date("2023-12-31T23:30:00.000Z").getFullYear()).toBe(2024);
 
       const grouped = createWriting(writing.posts).postsByYear;
+
       expect(
         grouped.map(([year, posts]) => [year, posts.map((post) => post.slug)])
       ).toStrictEqual([
@@ -104,7 +118,7 @@ describe("Post SEO facts", () => {
 
   it("points canonical, og:url and JSON-LD at the same Post URL", () => {
     const head = postHead(post);
-    const blogPosting = JSON.parse(postJsonLd(post).blogPosting);
+    const blogPosting = parseBlogPosting(postJsonLd(post).blogPosting);
 
     expect(head.links).toStrictEqual([
       { href: "https://johnie.se/writing/hello", rel: "canonical" },
@@ -132,14 +146,14 @@ describe("Post SEO facts", () => {
 
       expect(meta(head, "og:image")).toStrictEqual([expected]);
       expect(meta(head, "twitter:image")).toStrictEqual([expected]);
-      expect(JSON.parse(postJsonLd(withImage).blogPosting).image).toBe(
+      expect(parseBlogPosting(postJsonLd(withImage).blogPosting).image).toBe(
         expected
       );
     }
   );
 
   it("reports the same modified date in head and JSON-LD", () => {
-    const blogPosting = JSON.parse(postJsonLd(post).blogPosting);
+    const blogPosting = parseBlogPosting(postJsonLd(post).blogPosting);
 
     expect(meta(postHead(post), "article:modified_time")).toStrictEqual([
       "2026-03-02T10:00:00.000Z",
@@ -154,7 +168,7 @@ describe("Post SEO facts", () => {
     });
 
     const head = postHead(withoutUpdate);
-    const blogPosting = JSON.parse(postJsonLd(withoutUpdate).blogPosting);
+    const blogPosting = parseBlogPosting(postJsonLd(withoutUpdate).blogPosting);
 
     expect(meta(head, "article:published_time")).toStrictEqual([
       withoutUpdate.publishedAt,
@@ -167,7 +181,7 @@ describe("Post SEO facts", () => {
   it("uses the optional search title only for the HTML title", () => {
     const withSeoTitle = { ...post, seoTitle: "A search title" };
     const head = postHead(withSeoTitle);
-    const blogPosting = JSON.parse(postJsonLd(withSeoTitle).blogPosting);
+    const blogPosting = parseBlogPosting(postJsonLd(withSeoTitle).blogPosting);
 
     expect(head.meta).toContainEqual({
       title: "A search title | Johnie Hjelm",
@@ -185,6 +199,6 @@ describe("Post SEO facts", () => {
 
     expect(blogPosting).not.toContain("</script>");
     expect(breadcrumbs).not.toContain("</script>");
-    expect(JSON.parse(blogPosting).headline).toBe(post.title);
+    expect(parseBlogPosting(blogPosting).headline).toBe(post.title);
   });
 });

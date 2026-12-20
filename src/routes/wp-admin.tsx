@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 const WpAdminPage = () => (
   <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
     <div className="max-w-2xl space-y-8">
-      <div className="space-y-4 text-lg text-neutral-600 dark:text-neutral-400">
+      <div className="text-muted-foreground space-y-4 text-lg">
         <img
           alt="GIF of a person looking surprised"
           className="mx-auto rounded-lg"
@@ -16,7 +16,7 @@ const WpAdminPage = () => (
 
       <div className="pt-8">
         <Link
-          className="inline-block rounded-lg bg-neutral-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300"
+          className="bg-strong text-primary-foreground hover:bg-body inline-block rounded-lg px-6 py-3 text-sm font-medium transition-colors"
           to="/"
         >
           Go back

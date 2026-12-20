@@ -26,50 +26,50 @@ export const createViewCounts = ({
 }: {
   cache: EdgeCache;
   db: Database | undefined;
-}): ViewCountsModule => ({
-  all: async () => {
-    if (!db) {
-      return {};
-    }
+}) => {
+  const viewCounts: ViewCountsModule = {
+    all: async () => {
+      if (!db) {
+        return {};
+      }
 
-    try {
-      return await cache(COUNTS_CACHE_KEY, COUNTS_TTL_SECONDS, async () => {
-        const rows = await db
-          .select({ count: views.count, slug: views.slug })
-          .from(views);
+      try {
+        return await cache(COUNTS_CACHE_KEY, COUNTS_TTL_SECONDS, async () => {
+          const rows = await db
+            .select({ count: views.count, slug: views.slug })
+            .from(views);
 
-        const counts: ViewCounts = {};
-
-        for (const row of rows) {
-          counts[row.slug] = row.count;
-        }
-
-        return counts;
-      });
-    } catch (error) {
-      console.error("Failed to get view counts:", error);
-
-      return {};
-    }
-  },
-  increment: async (slug) => {
-    if (!db) {
-      return;
-    }
-
-    try {
-      await db
-        .insert(views)
-        .values({ count: 1, slug })
-        .onConflictDoUpdate({
-          set: {
-            count: sql`${views.count} + 1`,
-            updatedAt: sql`CURRENT_TIMESTAMP`,
-          },
-          target: views.slug,
+          return Object.fromEntries(
+            rows.map((row) => [row.slug, row.count])
+          ) satisfies ViewCounts;
         });
-    } catch (error) {
-      console.error("Failed to increment view count:", error);
-    }
-  },
-});
+      } catch (error) {
+        console.error("Failed to get view counts:", error);
+
+        return {};
+      }
+    },
+    increment: async (slug) => {
+      if (!db) {
+        return;
+      }
+
+      try {
+        await db
+          .insert(views)
+          .values({ count: 1, slug })
+          .onConflictDoUpdate({
+            set: {
+              count: sql`${views.count} + 1`,
+              updatedAt: sql`CURRENT_TIMESTAMP`,
+            },
+            target: views.slug,
+          });
+      } catch (error) {
+        console.error("Failed to increment view count:", error);
+      }
+    },
+  };
+
+  return viewCounts;
+};

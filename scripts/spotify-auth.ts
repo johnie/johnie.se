@@ -1,10 +1,3 @@
-/**
- * Issues a new SPOTIFY_API_REFRESH_TOKEN through the authorization code flow.
- * Spotify refresh tokens expire 6 months after authorization, so rerun this
- * when Now playing logs `invalid_grant`.
- *
- * The refresh token is the only stdout output. Instructions go to stderr.
- */
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import type { ServerResponse } from "node:http";
@@ -18,13 +11,14 @@ const REDIRECT_URI = `http://${HOST}:${PORT}${CALLBACK_PATH}`;
 const SCOPE = "user-read-currently-playing";
 const REFRESH_TOKEN_LIFETIME_MONTHS = 6;
 
-const log = (message: string) => process.stderr.write(`${message}\n`);
+const logInstructionsToStderr = (message: string) =>
+  process.stderr.write(`${message}\n`);
 
-const clientId = process.env.SPOTIFY_API_CLIENT_ID;
-const clientSecret = process.env.SPOTIFY_API_CLIENT_SECRET;
+const clientId = process.env.SPOTIFY_API_CLIENT_ID ?? "";
+const clientSecret = process.env.SPOTIFY_API_CLIENT_SECRET ?? "";
 
-if (!(clientId && clientSecret)) {
-  log(
+if (clientId === "" || clientSecret === "") {
+  logInstructionsToStderr(
     "Set SPOTIFY_API_CLIENT_ID and SPOTIFY_API_CLIENT_SECRET in .dev.vars or the environment."
   );
   process.exit(1);
@@ -52,7 +46,7 @@ const expiryDate = () => {
 const exchangeCode = async (url: URL) => {
   const error = url.searchParams.get("error");
 
-  if (error) {
+  if (error !== null && error !== "") {
     throw new Error(`Spotify denied authorization: ${error}`);
   }
 
@@ -62,7 +56,7 @@ const exchangeCode = async (url: URL) => {
 
   const code = url.searchParams.get("code");
 
-  if (!code) {
+  if (code === null || code === "") {
     throw new Error("Spotify redirected without a code.");
   }
 
@@ -71,7 +65,7 @@ const exchangeCode = async (url: URL) => {
     { code, grant_type: "authorization_code", redirect_uri: REDIRECT_URI }
   );
 
-  if (!refreshToken) {
+  if (refreshToken === undefined || refreshToken === "") {
     throw new Error("Spotify returned no refresh token.");
   }
 
@@ -84,7 +78,7 @@ const completeAuthorization = async (url: URL, response: ServerResponse) => {
 
     response.end("Authorized. Return to the terminal.");
     process.stdout.write(`${refreshToken}\n`);
-    log(
+    logInstructionsToStderr(
       [
         "",
         "Store the refresh token above:",
@@ -97,12 +91,14 @@ const completeAuthorization = async (url: URL, response: ServerResponse) => {
     const message = error instanceof Error ? error.message : String(error);
 
     response.writeHead(500).end(message);
-    log(message);
+    logInstructionsToStderr(message);
     process.exitCode = 1;
+  } finally {
+    server.close();
   }
 };
 
-const server = createServer(async (request, response) => {
+const server = createServer((request, response) => {
   const url = new URL(request.url ?? "/", REDIRECT_URI);
 
   if (url.pathname !== CALLBACK_PATH) {
@@ -111,12 +107,11 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  await completeAuthorization(url, response);
-  server.close();
+  void completeAuthorization(url, response);
 });
 
 server.listen(PORT, HOST, () => {
-  log(
+  logInstructionsToStderr(
     [
       `Add ${REDIRECT_URI} as a Redirect URI in the Spotify app settings, then open:`,
       "",

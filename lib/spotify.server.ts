@@ -11,7 +11,7 @@ const NOW_PLAYING_ENDPOINT =
 
 const REQUEST_TIMEOUT_MS = 5000;
 
-const getAccessToken = async (): Promise<string> => {
+const getAccessToken = async () => {
   const env = getServerEnv();
 
   const { access_token } = await requestSpotifyToken(
@@ -41,7 +41,7 @@ const spotifyWebApi: SpotifyPlayer = {
       return null;
     }
 
-    return response.json();
+    return await response.json();
   },
 };
 

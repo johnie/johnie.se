@@ -23,14 +23,31 @@ const CommandPaletteContext = createContext<((origin: Origin) => void) | null>(
 const IDLE_PRELOAD_TIMEOUT_MS = 2000;
 let paletteModule: Promise<{ Palette: typeof Palette }> | undefined;
 
-export const preloadCommandPalette = () => {
+const loadCommandPalette = async () => {
   paletteModule ??= import("@/components/command-palette/palette");
 
-  return paletteModule;
+  try {
+    return await paletteModule;
+  } catch (error) {
+    paletteModule = undefined;
+    throw error;
+  }
+};
+
+const warmCommandPalette = async () => {
+  try {
+    await loadCommandPalette();
+  } catch {
+    paletteModule = undefined;
+  }
+};
+
+export const preloadCommandPalette = () => {
+  void warmCommandPalette();
 };
 
 const CommandPalette = lazy(async () => {
-  const { Palette } = await preloadCommandPalette();
+  const { Palette } = await loadCommandPalette();
 
   return { default: Palette };
 });
@@ -82,22 +99,29 @@ export const CommandPaletteProvider = ({
 
     document.addEventListener("keydown", handleKeyDown);
 
-    return () => document.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {
-    if ("requestIdleCallback" in window) {
+    const supportsIdleCallback = "requestIdleCallback" in window;
+
+    if (supportsIdleCallback) {
       const id = window.requestIdleCallback(preloadCommandPalette, {
         timeout: IDLE_PRELOAD_TIMEOUT_MS,
       });
 
-      return () => window.cancelIdleCallback(id);
+      return () => {
+        window.cancelIdleCallback(id);
+      };
     }
 
-    // Safari has no requestIdleCallback.
     const id = setTimeout(preloadCommandPalette, IDLE_PRELOAD_TIMEOUT_MS);
 
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+    };
   }, []);
 
   return (

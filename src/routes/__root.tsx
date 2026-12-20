@@ -12,8 +12,8 @@ import type { ReactNode } from "react";
 import { CommandPaletteProvider } from "@/components/command-palette/provider";
 import { Footer } from "@/components/footer";
 import { Logo } from "@/components/logo";
-import Navigation from "@/components/nav";
-import NotFound from "@/components/not-found";
+import { Navigation } from "@/components/nav";
+import { NotFound } from "@/components/not-found";
 import { Toaster } from "@/components/ui/toast";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { CurrentYearContext } from "@/lib/current-year";
@@ -21,10 +21,12 @@ import { getSpotifySong } from "@/lib/spotify.functions";
 
 import "../styles/globals.css";
 
-// Keeps motion's animation features (~120 kB) out of the entry chunk; module
-// scope keeps the loader identity stable across renders.
-const loadMotionFeatures = () =>
-  import("@/lib/motion-features").then((mod) => mod.default);
+// WARNING: Importing motion features statically puts ~120 kB into the entry chunk.
+const loadMotionFeatures = async () => {
+  const motionFeatures = await import("@/lib/motion-features");
+
+  return motionFeatures.default;
+};
 
 const RootDocument = ({ children }: { children: ReactNode }) => (
   <html className="dark" lang="en">
@@ -47,14 +49,14 @@ const RootLayout = () => {
         <CurrentYearContext value={year}>
           <CommandPaletteProvider>
             <a
-              className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-4 focus:text-black dark:focus:bg-black dark:focus:text-white"
+              className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-black focus:p-4 focus:text-white"
               href="#main-content"
             >
               Skip to content
             </a>
-            <div className="mx-auto w-full px-4 text-neutral-700 md:max-w-170 dark:text-neutral-300">
+            <div className="text-body mx-auto w-full px-4 md:max-w-170">
               <div className="flex min-h-dvh w-full flex-col justify-between">
-                <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-6 py-8 text-neutral-700 md:py-16 dark:text-neutral-300">
+                <header className="text-body flex flex-wrap items-center justify-between gap-x-4 gap-y-6 py-8 md:py-16">
                   <Link rel="home" to="/">
                     <Logo />
                   </Link>
@@ -133,7 +135,7 @@ export const Route = createRootRoute({
       },
     ],
   }),
-  // Workers' module-scope clock can be frozen at the Unix epoch.
+  // WARNING: Workers' module-scope clock can be frozen at the Unix epoch, so read the year per request.
   loader: () => ({ song: getSpotifySong(), year: new Date().getFullYear() }),
   staleTime: 60_000,
   shellComponent: RootDocument,

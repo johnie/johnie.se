@@ -23,7 +23,9 @@ describe("View counts", () => {
   beforeAll(async () => {
     database = await createLocalDatabase();
 
-    return () => database.dispose();
+    return async () => {
+      await database.dispose();
+    };
   });
 
   beforeEach(async () => {
@@ -63,24 +65,36 @@ describe("View counts", () => {
     const { viewCounts } = setup(() => now);
 
     await viewCounts.increment("a");
+
     await expect(viewCounts.all()).resolves.toStrictEqual({ a: 1 });
 
     await viewCounts.increment("a");
     now = 59_999;
+
     await expect(viewCounts.all()).resolves.toStrictEqual({ a: 1 });
 
     now = 60_000;
+
     await expect(viewCounts.all()).resolves.toStrictEqual({ a: 2 });
   });
 
   it("degrades to no counts when the database fails", async () => {
-    vi.spyOn(console, "error").mockReturnValue();
+    const consoleError = vi.spyOn(console, "error");
     const { db, viewCounts } = setup();
 
     await db.run(sql`DROP TABLE "VIEWS"`);
 
     await viewCounts.increment("a");
+
     await expect(viewCounts.all()).resolves.toStrictEqual({});
+    expect(consoleError).toHaveBeenCalledWith(
+      "Failed to increment view count:",
+      expect.any(Error)
+    );
+    expect(consoleError).toHaveBeenCalledWith(
+      "Failed to get view counts:",
+      expect.any(Error)
+    );
   });
 
   it("does not record views when a preview has no database binding", async () => {
@@ -90,6 +104,7 @@ describe("View counts", () => {
     });
 
     await viewCounts.increment("a");
+
     await expect(viewCounts.all()).resolves.toStrictEqual({});
   });
 });

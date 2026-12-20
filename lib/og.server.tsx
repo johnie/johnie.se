@@ -5,57 +5,52 @@ import { env } from "cloudflare:workers";
 
 import { SITE_NAME } from "@/lib/constants";
 
-let fontPromise: Promise<ArrayBuffer> | undefined;
-let backgroundPromise: Promise<string> | undefined;
+const cachedAsset = <T,>(path: string, decode: (data: ArrayBuffer) => T) => {
+  let pending: Promise<T> | undefined;
 
-const loadFont = async (requestUrl: string): Promise<ArrayBuffer> => {
-  try {
-    const response = await env.ASSETS.fetch(
-      new URL("/fonts/Inter-Bold.ttf", requestUrl)
-    );
+  const load = async (requestUrl: string) => {
+    try {
+      const response = await env.ASSETS.fetch(new URL(path, requestUrl));
 
-    if (!response.ok) {
-      throw new Error(`Failed to load OG font: ${response.status}`);
+      if (!response.ok) {
+        throw new Error(`Failed to load ${path}: ${response.status}`);
+      }
+
+      return decode(await response.arrayBuffer());
+    } catch (error) {
+      pending = undefined;
+      throw error;
     }
+  };
 
-    return await response.arrayBuffer();
-  } catch (error) {
-    fontPromise = undefined;
-    throw error;
-  }
+  return async (requestUrl: string) => {
+    pending ??= load(requestUrl);
+
+    return await pending;
+  };
 };
 
-const loadBackground = async (requestUrl: string): Promise<string> => {
+const loadFont = cachedAsset("/fonts/Inter-Bold.ttf", (data) => data);
+
+const loadBackground = cachedAsset(
+  "/images/og-image.png",
+  (data) => `data:image/png;base64,${Buffer.from(data).toString("base64")}`
+);
+
+export const renderOgImage = async (request: Request) => {
   try {
-    const response = await env.ASSETS.fetch(
-      new URL("/images/og-image.png", requestUrl)
-    );
-
-    if (!response.ok) {
-      throw new Error(`Failed to load OG background: ${response.status}`);
-    }
-
-    const data = await response.arrayBuffer();
-
-    return `data:image/png;base64,${Buffer.from(data).toString("base64")}`;
-  } catch (error) {
-    backgroundPromise = undefined;
-    throw error;
-  }
-};
-
-export const renderOgImage = async (request: Request): Promise<Response> => {
-  try {
-    fontPromise ??= loadFont(request.url);
-    backgroundPromise ??= loadBackground(request.url);
-
     const [fontData, background] = await Promise.all([
-      fontPromise,
-      backgroundPromise,
+      loadFont(request.url),
+      loadBackground(request.url),
     ]);
 
     const { searchParams } = new URL(request.url);
-    const postTitle = searchParams.get("title") || SITE_NAME;
+    const requestedTitle = searchParams.get("title");
+
+    const postTitle =
+      requestedTitle === null || requestedTitle === ""
+        ? SITE_NAME
+        : requestedTitle;
 
     return await ImageResponse.async(
       <div

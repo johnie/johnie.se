@@ -2,33 +2,31 @@ import { createFileRoute } from "@tanstack/react-router";
 import { allTodayILearneds } from "content-collections";
 
 import { Mdx } from "@/components/mdx";
+import { PageTitle } from "@/components/page-title";
 import { preloadMdx } from "@/lib/mdx-modules";
 import { createPageHead } from "@/lib/metadata";
 import { formatDate } from "@/lib/utils";
 
 const tilsDescending = allTodayILearneds.toSorted(
-  (a, b) =>
-    new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)
 );
 
 const TodayILearned = () => (
   <section>
-    <h1 className="mb-8 bg-linear-to-r from-neutral-800 to-neutral-500 bg-clip-text text-3xl font-semibold text-transparent dark:from-neutral-100 dark:to-neutral-300">
-      Today I Learned
-    </h1>
+    <PageTitle>Today I Learned</PageTitle>
 
     {tilsDescending.map((til) => (
       <div className="mb-8" key={til.slug}>
         <time
-          className="relative z-10 -ml-10.5 flex items-center font-mono text-sm font-bold text-neutral-600 dark:text-neutral-400"
+          className="text-muted-foreground relative z-10 -ml-10.5 flex items-center font-mono text-sm font-bold"
           dateTime={til.publishedAt}
         >
           <span className="mr-2 flex size-8 items-center justify-center">
-            <span className="size-3 rounded-full border-2 border-neutral-800 dark:border-neutral-200" />
+            <span className="border-heading size-3 rounded-full border-2" />
           </span>
           {formatDate(til.publishedAt)}
         </time>
-        <div className="prose prose-quoteless prose-neutral dark:prose-invert prose-h3:mt-4">
+        <div className="prose prose-neutral dark:prose-invert prose-h3:mt-4">
           <Mdx path={til.mdxPath} />
         </div>
       </div>
@@ -38,7 +36,11 @@ const TodayILearned = () => (
 
 export const Route = createFileRoute("/til")({
   loader: async () => {
-    await Promise.all(tilsDescending.map((til) => preloadMdx(til.mdxPath)));
+    await Promise.all(
+      tilsDescending.map(async (til) => {
+        await preloadMdx(til.mdxPath);
+      })
+    );
   },
   head: () =>
     createPageHead({
