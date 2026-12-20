@@ -2,7 +2,7 @@ import { allPosts } from "content-collections";
 import type { Post } from "content-collections";
 
 import { SITE_NAME, SITE_URL } from "@/lib/constants";
-import { ogImageUrl, serializeJsonLd } from "@/lib/metadata";
+import { createPageHead, ogImageUrl, serializeJsonLd } from "@/lib/metadata";
 import type { JsonLd } from "@/lib/metadata";
 
 export interface Writing {
@@ -12,7 +12,7 @@ export interface Writing {
   find: (slug: string) => Post | undefined;
 }
 
-export const createWriting = (unordered: readonly Post[]): Writing => {
+export const createWriting = (unordered: readonly Post[]) => {
   const posts = unordered.toSorted(
     (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)
   );
@@ -30,46 +30,40 @@ export const createWriting = (unordered: readonly Post[]): Writing => {
     }
   }
 
-  return {
+  const indexed: Writing = {
     find: (slug) => posts.find((post) => post.slug === slug),
     posts,
     postsByYear,
   };
+
+  return indexed;
 };
 
 export const writing = createWriting(allPosts);
 
-export const postUrl = (post: Pick<Post, "slug">): string =>
+export const postUrl = (post: Pick<Post, "slug">) =>
   `${SITE_URL}/writing/${post.slug}`;
 
-const postImageUrl = (post: Pick<Post, "image" | "title">): string =>
-  post.image ? `${SITE_URL}${post.image}` : ogImageUrl(post.title);
+const postImageUrl = (post: Pick<Post, "image" | "title">) =>
+  post.image === undefined
+    ? ogImageUrl(post.title)
+    : `${SITE_URL}${post.image}`;
 
-export const postHead = (post: Post) => {
-  const url = postUrl(post);
-  const image = postImageUrl(post);
-
-  return {
-    links: [{ rel: "canonical", href: url }],
-    meta: [
-      { title: `${post.seoTitle ?? post.title} | ${SITE_NAME}` },
-      { name: "description", content: post.summary },
-      { property: "og:title", content: post.title },
-      { property: "og:description", content: post.summary },
-      { property: "og:url", content: url },
-      { property: "og:image", content: image },
-      { property: "og:type", content: "article" },
+export const postHead = (post: Post) =>
+  createPageHead({
+    description: post.summary,
+    image: postImageUrl(post),
+    openGraph: [
       { property: "article:published_time", content: post.publishedAt },
-      ...(post.updatedAt
-        ? [{ property: "article:modified_time", content: post.updatedAt }]
-        : []),
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: post.title },
-      { name: "twitter:description", content: post.summary },
-      { name: "twitter:image", content: image },
+      ...(post.updatedAt === undefined
+        ? []
+        : [{ property: "article:modified_time", content: post.updatedAt }]),
     ],
-  };
-};
+    path: `/writing/${post.slug}`,
+    socialTitle: post.title,
+    title: post.seoTitle ?? post.title,
+    type: "article",
+  });
 
 export const postJsonLd = (post: Post) => {
   const url = postUrl(post);
@@ -85,7 +79,7 @@ export const postJsonLd = (post: Post) => {
     url,
   };
 
-  if (post.updatedAt) {
+  if (post.updatedAt !== undefined) {
     blogPosting.dateModified = post.updatedAt;
   }
 

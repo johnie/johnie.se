@@ -1,6 +1,6 @@
 # Performance Optimization Log (`johnie.se`)
 
-Target: Lighthouse Performance **100** on both mobile and desktop (median of 3 runs against production build `vite build && vite preview --port 4173`), zero visual changes (`design-lock.spec.ts` green), all interactions working, and Accessibility / Best Practices / SEO scores never dropping below baseline.
+Target: Lighthouse Performance **100** on both mobile and desktop (median of 3 runs against production build `vite build && vite preview --port 4173`), zero visual changes (`design-lock.test.ts` green), all interactions working, and Accessibility / Best Practices / SEO scores never dropping below baseline.
 
 ## Baseline
 
@@ -43,7 +43,7 @@ Mobile fixes (biggest first, from `.lh/mobile-3.json`):
 
 ### Design Lock & Interactions
 
-- `design-lock.spec.ts` baseline committed at `e2ae565a07` covering 6 routes (`/`, `/about`, `/writing`, `/writing/the-vault-that-thinks-with-you`, `/uses`, `/til`) at 390×844 and 1440×900 (12 snapshots). All 12 deterministic with **zero masked elements**.
+- `design-lock.test.ts` baseline committed at `e2ae565a07` covering 6 routes (`/`, `/about`, `/writing`, `/writing/the-vault-that-thinks-with-you`, `/uses`, `/til`) at 390×844 and 1440×900 (12 snapshots). All 12 deterministic with **zero masked elements**.
 - Key interactions verified:
   - Header navigation links + active tab indicator
   - Command palette (`⌘K` / button click, filtering, Escape close)
@@ -83,7 +83,7 @@ Official guidance applicable to these versions:
 
 | # | Fix | Target Metric | Mobile Median | Desktop Median | CLS (M/D) | Status | Commit |
 | --- | --- | --- | --: | --: | --- | --- | --- |
-| 0 | Baseline (`design-lock.spec.ts` + `lh.sh`) | — | 93 | 100 | 0.158 / 0.034 | Baseline | `e2ae565a07` |
+| 0 | Baseline (`design-lock.test.ts` + `lh.sh`) | — | 93 | 100 | 0.158 / 0.034 | Baseline | `e2ae565a07` |
 | 1 | Inline route CSS via TanStack Start `server.build.inlineCss` + side-effect CSS import | `render-blocking-insight` (450ms → 0ms), FCP/LCP (1.2–1.3s → 1.1s) | 93 | 100 | 0.158 / 0.034 | Kept | `e6052a8aa7` |
 | 2 | Add `"Inter Variable Fallback"` metric-matched `@font-face` + preload Latin WOFF2 | `layout-shifts` (CLS 0.158 → 0, desktop 0.034 → 0) | **100** | **100** | **0 / 0** | Kept | `e2a531a1b9` |
 | 3 | Responsive exact-aspect-ratio WebP `srcSet` for all 5 writing post hero images (keeping PNG/JPG for OG metadata) | Article `image-delivery-insight` (2,100ms → 0ms); `/writing/the-vault-that-thinks-with-you` 81 → 99, LCP 5.0s → 2.0s | 100 | 100 | 0 / 0 | Kept | `d628b681f4` |

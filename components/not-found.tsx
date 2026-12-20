@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-const NotFound = () => (
+export const NotFound = () => (
   <div className="flex flex-col items-center justify-center">
     <span className="text-muted-foreground text-lg font-medium">
       Page not found <span className="text-white">404</span>
@@ -16,5 +16,3 @@ const NotFound = () => (
     </Link>
   </div>
 );
-
-export default NotFound;

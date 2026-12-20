@@ -15,9 +15,8 @@ export type EdgeCache = <T>(
 
 const CACHE_NAME = "johnie-se-data";
 
-export const createEdgeCache =
-  (store: CacheStore): EdgeCache =>
-  async <T>(key: string, ttlSeconds: number, load: () => Promise<T>) => {
+export const createEdgeCache = (store: CacheStore) =>
+  (async <T>(key: string, ttlSeconds: number, load: () => Promise<T>) => {
     let cache: Pick<Cache, "match" | "put"> | undefined;
 
     const request = new Request(
@@ -52,4 +51,4 @@ export const createEdgeCache =
     }
 
     return value;
-  };
+  }) satisfies EdgeCache;

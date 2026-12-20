@@ -18,7 +18,7 @@ export const Footer = ({ song }: { song: Promise<SongData | null> }) => {
           </Await>
         </Suspense>
       </div>
-      <p className="mb-2 text-sm text-neutral-400">
+      <p className="text-muted-foreground mb-2 text-sm">
         © {year} {SITE_NAME}.
       </p>
     </footer>

@@ -5,7 +5,7 @@ const NON_ALPHANUMERIC = /[^a-z0-9]+/gu;
 const EDGE_DASHES = /^-+|-+$/gu;
 
 /** In-page anchor for a uses item: `MacBook Pro 16" (M3 Pro)` → `macbook-pro-16-m3-pro`. */
-export const usesItemId = (name: string): string =>
+export const usesItemId = (name: string) =>
   name
     .toLowerCase()
     .replaceAll(NON_ALPHANUMERIC, "-")
@@ -37,7 +37,7 @@ export interface ChangelogConflict<T> {
 export const findChangelogConflicts = <T extends ChangelogUpdate>(
   updates: readonly T[],
   listed: ReadonlySet<string>
-): ChangelogConflict<T>[] => {
+) => {
   const latest = new Map<string, { inUse: boolean; update: T }>();
 
   for (const update of updates.toSorted(
@@ -65,7 +65,7 @@ export const findChangelogConflicts = <T extends ChangelogUpdate>(
           ? `Uses changelog adds "${item}" on ${day}, but no uses section lists it`
           : `Uses changelog drops "${item}" on ${day}, but a uses section still lists it`,
         update,
-      },
+      } satisfies ChangelogConflict<T>,
     ];
   });
 };

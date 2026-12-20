@@ -35,25 +35,28 @@ const playback = ({
   type = "track",
   title = "Get Lucky",
   songUrl = GET_LUCKY.songUrl,
-} = {}): SpotifyCurrentlyPlayingResponse => ({
-  currently_playing_type: type,
-  is_playing: isPlaying,
-  item: {
-    album: {
-      artists: [{ name: "Daft Punk" }, { name: "Pharrell" }],
-      name: "RAM",
+} = {}) =>
+  ({
+    currently_playing_type: type,
+    is_playing: isPlaying,
+    item: {
+      album: {
+        artists: [{ name: "Daft Punk" }, { name: "Pharrell" }],
+        name: "RAM",
+      },
+      external_urls: { spotify: songUrl },
+      name: title,
     },
-    external_urls: { spotify: songUrl },
-    name: title,
-  },
-});
+  }) satisfies SpotifyCurrentlyPlayingResponse;
 
-const playerReturning = (
-  state: SpotifyCurrentlyPlayingResponse | null
-): SpotifyPlayer => ({ currentlyPlaying: () => Promise.resolve(state) });
+const playerReturning = (state: SpotifyCurrentlyPlayingResponse | null) =>
+  ({
+    currentlyPlaying: async () => await Promise.resolve(state),
+  }) satisfies SpotifyPlayer;
 
 const failingPlayer: SpotifyPlayer = {
-  currentlyPlaying: () => Promise.reject(new Error("Spotify is down")),
+  currentlyPlaying: async () =>
+    await Promise.reject(new Error("Spotify is down")),
 };
 
 const nowPlaying = (
@@ -73,7 +76,9 @@ describe("Now playing", () => {
   beforeAll(async () => {
     database = await createLocalDatabase();
 
-    return () => database.dispose();
+    return async () => {
+      await database.dispose();
+    };
   });
 
   beforeEach(async () => {
@@ -128,7 +133,7 @@ describe("Now playing", () => {
   });
 
   it("falls back to the Song log when Spotify fails", async () => {
-    vi.spyOn(console, "error").mockReturnValue();
+    const consoleError = vi.spyOn(console, "error");
     const { songLog } = localSongLog();
 
     await songLog.record(GET_LUCKY);
@@ -137,6 +142,10 @@ describe("Now playing", () => {
       ...GET_LUCKY,
       isPlaying: false,
     });
+    expect(consoleError).toHaveBeenCalledWith(
+      "Failed to get Spotify playback:",
+      expect.any(Error)
+    );
   });
 
   it("shows nothing when nothing is playing and nothing was logged", async () => {
@@ -148,7 +157,7 @@ describe("Now playing", () => {
   });
 
   it("still shows the playing track when recording to the Song log fails", async () => {
-    vi.spyOn(console, "error").mockReturnValue();
+    const consoleError = vi.spyOn(console, "error");
     const { db, songLog } = localSongLog();
 
     await db.run(sql`DROP TABLE "SPOTIFY"`);
@@ -156,10 +165,14 @@ describe("Now playing", () => {
     await expect(
       nowPlaying(playerReturning(playback()), songLog)()
     ).resolves.toStrictEqual({ ...GET_LUCKY, isPlaying: true });
+    expect(consoleError).toHaveBeenCalledWith(
+      "Failed to log song to database:",
+      expect.any(Error)
+    );
   });
 
   it("shows nothing when the Song log cannot be read", async () => {
-    vi.spyOn(console, "error").mockReturnValue();
+    const consoleError = vi.spyOn(console, "error");
     const { db, songLog } = localSongLog();
 
     await db.run(sql`DROP TABLE "SPOTIFY"`);
@@ -167,6 +180,10 @@ describe("Now playing", () => {
     await expect(
       nowPlaying(playerReturning(null), songLog)()
     ).resolves.toBeNull();
+    expect(consoleError).toHaveBeenCalledWith(
+      "Failed to get latest Spotify song:",
+      expect.any(Error)
+    );
   });
 
   it("keeps displaying the cached track until the cache entry expires", async () => {
@@ -175,7 +192,7 @@ describe("Now playing", () => {
     let state = playback();
 
     const current = nowPlaying(
-      { currentlyPlaying: () => Promise.resolve(state) },
+      { currentlyPlaying: async () => await Promise.resolve(state) },
       songLog,
       () => now
     );

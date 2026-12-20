@@ -9,21 +9,21 @@ export const Spotify = ({ song }: { song: SongData | null }) => {
 
   return (
     <a
-      className="group flex items-center gap-2 text-sm text-neutral-400 transition-colors hover:text-neutral-200"
+      className="group text-muted-foreground hover:text-heading flex items-center gap-2 text-sm transition-colors"
       href={song.songUrl}
       rel="noopener noreferrer"
       target="_blank"
     >
       <MusicNoteIcon
-        className={song.isPlaying ? "text-[#1DB954]" : "text-neutral-400"}
+        className={song.isPlaying ? "text-spotify" : "text-muted-foreground"}
         size={16}
       />
       <div className="flex min-w-0 items-center gap-1">
-        <span className="truncate font-medium text-neutral-300 group-hover:text-neutral-100">
+        <span className="text-body group-hover:text-strong truncate font-medium">
           {song.title}
         </span>
-        <span className="shrink-0 text-neutral-400">by</span>
-        <span className="truncate text-neutral-400 group-hover:text-neutral-200">
+        <span className="text-muted-foreground shrink-0">by</span>
+        <span className="text-muted-foreground group-hover:text-heading truncate">
           {song.artist}
         </span>
       </div>

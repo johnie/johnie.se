@@ -2,8 +2,8 @@ import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { MagnifyingGlassIcon, XIcon } from "@phosphor-icons/react";
 import { useNavigate } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
 import { useRef } from "react";
+import type { CSSProperties } from "react";
 
 import { NAV_LINKS, SOCIAL_LINKS } from "@/lib/site-links";
 
@@ -20,14 +20,8 @@ const COMMAND_GROUPS: { value: string; items: readonly CommandItem[] }[] = [
   { value: "External links", items: SOCIAL_LINKS },
 ];
 
-const originStyle = (
-  origin: PaletteProps["origin"]
-): CSSProperties | undefined =>
-  origin
-    ? {
-        transformOrigin: `calc(50% + ${origin.x - window.innerWidth / 2}px) calc(50% + ${origin.y - window.innerHeight / 2}px)`,
-      }
-    : undefined;
+const originOffset = (position: number, viewportSize: number) =>
+  `calc(50% + ${position - viewportSize / 2}px)`;
 
 const goTo = (href: string) => {
   if (href.startsWith("mailto:")) {
@@ -42,14 +36,20 @@ export const Palette = ({ onOpenChange, open, origin }: PaletteProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const { contains } = Autocomplete.useFilter();
 
+  const popupStyle: CSSProperties | undefined = origin
+    ? {
+        "--palette-origin": `${originOffset(origin.x, window.innerWidth)} ${originOffset(origin.y, window.innerHeight)}`,
+      }
+    : undefined;
+
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
       <Dialog.Portal>
         <Dialog.Backdrop className="bg-background/80 data-open:animate-overlay-in data-closed:animate-overlay-out reduced-transparency:bg-background/95 reduced-transparency:backdrop-blur-none fixed inset-0 z-50 backdrop-blur-xs" />
         <Dialog.Popup
-          className="bg-background data-open:animate-dialog-in data-closed:animate-dialog-out fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-hidden border p-0 shadow-lg sm:rounded-lg md:w-full"
+          className="bg-background data-open:animate-dialog-in data-closed:animate-dialog-out fixed top-[50%] left-[50%] z-50 grid w-full max-w-lg origin-(--palette-origin) translate-x-[-50%] translate-y-[-50%] gap-4 overflow-hidden border p-0 shadow-lg sm:rounded-lg md:w-full"
           initialFocus={inputRef}
-          style={originStyle(origin)}
+          style={popupStyle}
         >
           <Dialog.Title className="sr-only">Commands</Dialog.Title>
           <Autocomplete.Root

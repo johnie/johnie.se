@@ -17,7 +17,7 @@ export interface LocalDatabase {
 }
 
 /** In-memory D1 with schema reset for isolated tests in one Worker runtime. */
-export const createLocalDatabase = async (): Promise<LocalDatabase> => {
+export const createLocalDatabase = async () => {
   const runtime = new Miniflare({
     workers: [
       {
@@ -37,7 +37,7 @@ export const createLocalDatabase = async (): Promise<LocalDatabase> => {
   });
 
   try {
-    const binding = await runtime.getD1Database("DB");
+    const { DB: binding } = await runtime.getBindings<{ DB: D1Database }>();
 
     const statements = await generateSQLiteMigration(
       await generateSQLiteDrizzleJson({}),
@@ -57,18 +57,22 @@ export const createLocalDatabase = async (): Promise<LocalDatabase> => {
 
     await reset();
 
-    return {
+    const local: LocalDatabase = {
       db: createDatabase(binding),
-      dispose: () => runtime.dispose(),
+      dispose: async () => {
+        await runtime.dispose();
+      },
       reset,
     };
+
+    return local;
   } catch (error) {
     await runtime.dispose();
     throw error;
   }
 };
 
-const requestKey = (request: RequestInfo | URL): string => {
+const requestKey = (request: RequestInfo | URL) => {
   if (request instanceof Request) {
     return request.url;
   }
@@ -77,29 +81,24 @@ const requestKey = (request: RequestInfo | URL): string => {
 };
 
 /** An in-memory `CacheStore`; `now` returns milliseconds for max-age expiry. */
-export const createMemoryCacheStore = (
-  now: () => number = Date.now
-): CacheStore => {
+export const createMemoryCacheStore = (now: () => number = Date.now) => {
   const entries = new Map<string, { expiresAt: number; response: Response }>();
 
   const cache: Pick<Cache, "match" | "put"> = {
-    match: (request) => {
+    match: async (request) => {
       const key = requestKey(request);
       const entry = entries.get(key);
+      const expired = entry !== undefined && now() >= entry.expiresAt;
 
-      if (!entry) {
-        return Promise.resolve(undefined);
-      }
-
-      if (now() >= entry.expiresAt) {
+      if (expired) {
         entries.delete(key);
-
-        return Promise.resolve(undefined);
       }
 
-      return Promise.resolve(entry.response.clone());
+      return await Promise.resolve(
+        expired ? undefined : entry?.response.clone()
+      );
     },
-    put: (request, response) => {
+    put: async (request, response) => {
       const maxAge = response.headers
         .get("Cache-Control")
         ?.match(/(?:^|,)\s*max-age=(?<seconds>\d+)\b/iu);
@@ -108,12 +107,15 @@ export const createMemoryCacheStore = (
         expiresAt: maxAge
           ? now() + Number(maxAge.groups?.seconds) * 1000
           : Number.POSITIVE_INFINITY,
-        response: response.clone(),
+        response: new Response(await response.arrayBuffer(), {
+          headers: response.headers,
+          status: response.status,
+        }),
       });
-
-      return Promise.resolve();
     },
   };
 
-  return { open: () => Promise.resolve(cache) };
+  const store: CacheStore = { open: async () => await Promise.resolve(cache) };
+
+  return store;
 };

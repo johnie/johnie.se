@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { createSiteIndex } from "@/lib/site-index";
 import { createWriting } from "@/lib/writing";
-import { pageFixture, postFixture } from "@/test/helpers/content-fixtures";
+import { pageFixture, postFixture } from "@/test/helpers/content.fixture";
 
-const xmlElements = (xml: string, tag: string): string[] =>
+const xmlElements = (xml: string, tag: string) =>
   [
     ...xml.matchAll(
       new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)<\\/${tag}>`, "gu")
@@ -98,6 +98,7 @@ describe("feed", () => {
 
   it("lists Posts newest first with permalink GUIDs and publication dates", () => {
     const items = xmlElements(feed, "item");
+
     expect(
       items.map((item) => ({
         links: xmlElements(item, "link"),

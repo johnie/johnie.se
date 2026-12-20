@@ -9,13 +9,11 @@ import type {
 const NOW_PLAYING_CACHE_KEY = "spotify-current-song";
 const NOW_PLAYING_TTL_SECONDS = 60;
 
-const toPlayingTrack = (
-  state: SpotifyCurrentlyPlayingResponse | null
-): Song | null => {
+const toPlayingTrack = (state: SpotifyCurrentlyPlayingResponse | null) => {
   if (
     state?.currently_playing_type !== "track" ||
     !state.item ||
-    !state.is_playing
+    state.is_playing !== true
   ) {
     return null;
   }
@@ -27,7 +25,7 @@ const toPlayingTrack = (
     artist: item.album.artists.map((artist) => artist.name).join(", "),
     songUrl: item.external_urls.spotify,
     title: item.name,
-  };
+  } satisfies Song;
 };
 
 /** Spotify failures fall back to the log; failed recording never hides playback. */
@@ -39,12 +37,12 @@ export const createNowPlaying = ({
   cache: EdgeCache;
   player: SpotifyPlayer;
   songLog: SongLog;
-}): (() => Promise<SongData | null>) => {
-  const lastPlayed = async (): Promise<SongData | null> => {
+}) => {
+  const lastPlayed = async () => {
     try {
       const song = await songLog.latest();
 
-      return song ? { ...song, isPlaying: false } : null;
+      return song ? ({ ...song, isPlaying: false } satisfies SongData) : null;
     } catch (error) {
       console.error("Failed to get latest Spotify song:", error);
 
@@ -52,7 +50,7 @@ export const createNowPlaying = ({
     }
   };
 
-  const load = async (): Promise<SongData | null> => {
+  const load = async () => {
     let playing: Song | null;
 
     try {
@@ -60,11 +58,11 @@ export const createNowPlaying = ({
     } catch (error) {
       console.error("Failed to get Spotify playback:", error);
 
-      return lastPlayed();
+      return await lastPlayed();
     }
 
     if (!playing) {
-      return lastPlayed();
+      return await lastPlayed();
     }
 
     try {
@@ -73,8 +71,9 @@ export const createNowPlaying = ({
       console.error("Failed to log song to database:", error);
     }
 
-    return { ...playing, isPlaying: true };
+    return { ...playing, isPlaying: true } satisfies SongData;
   };
 
-  return () => cache(NOW_PLAYING_CACHE_KEY, NOW_PLAYING_TTL_SECONDS, load);
+  return async () =>
+    await cache(NOW_PLAYING_CACHE_KEY, NOW_PLAYING_TTL_SECONDS, load);
 };

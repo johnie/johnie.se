@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-// Imported by `scripts/spotify-auth.ts` under plain Node: keep value imports
-// free of the `@/` alias.
+// WARNING: `scripts/spotify-auth.ts` imports this under plain Node; keep value imports free of the `@/` alias.
 
 const TOKEN_ENDPOINT = "https://accounts.spotify.com/api/token";
 
@@ -12,15 +11,19 @@ const tokenErrorSchema = z.object({
   error_description: z.string().optional(),
 });
 
+const tokenResponseSchema = z.object({
+  access_token: z.string(),
+  refresh_token: z
+    .string()
+    .optional()
+    .describe(
+      "Present on authorization code exchanges; refreshes may omit it."
+    ),
+});
+
 export interface SpotifyCredentials {
   clientId: string;
   clientSecret: string;
-}
-
-export interface SpotifyTokenResponse {
-  access_token: string;
-  /** Present on authorization code exchanges; refreshes may omit it. */
-  refresh_token?: string;
 }
 
 type TokenGrant =
@@ -35,7 +38,7 @@ type TokenGrant =
 export const requestSpotifyToken = async (
   { clientId, clientSecret }: SpotifyCredentials,
   grant: TokenGrant
-): Promise<SpotifyTokenResponse> => {
+) => {
   const response = await fetch(TOKEN_ENDPOINT, {
     body: new URLSearchParams(grant),
     headers: { Authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}` },
@@ -44,7 +47,7 @@ export const requestSpotifyToken = async (
   });
 
   if (response.ok) {
-    return response.json();
+    return tokenResponseSchema.parse(await response.json());
   }
 
   const failure = tokenErrorSchema.safeParse(

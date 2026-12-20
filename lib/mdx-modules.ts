@@ -6,37 +6,41 @@ interface MdxModule {
   default: MDXContent;
 }
 
-const loaders = {
-  ...import.meta.glob<MdxModule>("/content/*.mdx"),
-  ...import.meta.glob<MdxModule>("/content/page/*.mdx"),
-  ...import.meta.glob<MdxModule>("/content/til/*.mdx"),
-} satisfies Record<string, () => Promise<MdxModule>>;
+const loaders = new Map(
+  Object.entries(
+    import.meta.glob<MdxModule>([
+      "/content/*.mdx",
+      "/content/page/*.mdx",
+      "/content/til/*.mdx",
+    ])
+  )
+);
 
 type MdxComponent = MDXContent | LazyExoticComponent<MDXContent>;
 
 const components = new Map<string, MdxComponent>();
 
 const getLoader = (mdxPath: string) => {
-  const load = loaders[mdxPath];
+  const load = loaders.get(mdxPath);
 
-  if (!load) {
+  if (load === undefined) {
     throw new Error(`Missing MDX module: ${mdxPath}`);
   }
 
   return load;
 };
 
-export const preloadMdx = async (mdxPath: string): Promise<void> => {
+/** Resolves an MDX module and seeds its component, so navigation never commits the lazy fallback. */
+export const preloadMdx = async (mdxPath: string) => {
   const module = await getLoader(mdxPath)();
 
-  // Seed the resolved component so navigation never commits the lazy fallback.
   components.set(mdxPath, module.default);
 };
 
-export const getMdxComponent = (mdxPath: string): MdxComponent => {
+export const getMdxComponent = (mdxPath: string) => {
   let component = components.get(mdxPath);
 
-  if (!component) {
+  if (component === undefined) {
     component = lazy(getLoader(mdxPath));
     components.set(mdxPath, component);
   }

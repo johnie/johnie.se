@@ -11,39 +11,43 @@ export interface SongLog {
   record: (song: Song) => Promise<void>;
 }
 
-export const createSongLog = (db: Database | undefined): SongLog => ({
-  latest: async () => {
-    if (!db) {
-      return null;
-    }
+export const createSongLog = (db: Database | undefined) => {
+  const songLog: SongLog = {
+    latest: async () => {
+      if (!db) {
+        return null;
+      }
 
-    const [song] = await db
-      .select({
-        album: spotify.album,
-        artist: spotify.artist,
-        songUrl: spotify.songUrl,
-        title: spotify.title,
-      })
-      .from(spotify)
-      .orderBy(desc(spotify.lastPlayedAt))
-      .limit(1);
+      const [song] = await db
+        .select({
+          album: spotify.album,
+          artist: spotify.artist,
+          songUrl: spotify.songUrl,
+          title: spotify.title,
+        })
+        .from(spotify)
+        .orderBy(desc(spotify.lastPlayedAt))
+        .limit(1);
 
-    return song ?? null;
-  },
-  record: async (song) => {
-    if (!db) {
-      return;
-    }
+      return song ?? null;
+    },
+    record: async (song) => {
+      if (!db) {
+        return;
+      }
 
-    await db
-      .insert(spotify)
-      .values(song)
-      .onConflictDoUpdate({
-        set: {
-          lastPlayedAt: sql`(CURRENT_TIMESTAMP)`,
-          playCount: sql`${spotify.playCount} + 1`,
-        },
-        target: spotify.songUrl,
-      });
-  },
-});
+      await db
+        .insert(spotify)
+        .values(song)
+        .onConflictDoUpdate({
+          set: {
+            lastPlayedAt: sql`(CURRENT_TIMESTAMP)`,
+            playCount: sql`${spotify.playCount} + 1`,
+          },
+          target: spotify.songUrl,
+        });
+    },
+  };
+
+  return songLog;
+};

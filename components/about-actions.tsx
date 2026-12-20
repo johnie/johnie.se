@@ -8,7 +8,7 @@ const downloadHeadshot = () => {
 };
 
 const copyBio = async (bio: string) => {
-  if (!navigator.clipboard) {
+  if (!("clipboard" in navigator)) {
     toast.add({ title: "Clipboard API not available", type: "error" });
 
     return;
@@ -24,7 +24,7 @@ const copyBio = async (bio: string) => {
 };
 
 const ACTION_CLASS_NAME =
-  "flex items-center rounded-xl border-none px-4 py-2 text-sm text-neutral-500 transition-[background-color,scale] duration-150 hover:bg-neutral-50 active:scale-[0.97] active:bg-neutral-100 active:duration-0 md:text-base dark:text-neutral-400 dark:hover:bg-neutral-900 dark:active:bg-neutral-800";
+  "flex items-center rounded-xl border-none px-4 py-2 text-sm text-muted-foreground transition duration-150 hover:bg-surface active:scale-[0.97] active:bg-muted active:duration-0 md:text-base";
 
 export const AboutActions = ({
   longBio,
@@ -36,7 +36,9 @@ export const AboutActions = ({
   <div className="-ml-4 grid justify-items-start sm:grid-cols-[max-content_max-content] sm:gap-x-4">
     <button
       className={ACTION_CLASS_NAME}
-      onClick={() => copyBio(shortBio)}
+      onClick={() => {
+        void copyBio(shortBio);
+      }}
       type="button"
     >
       <CopyIcon className="mr-2 text-current" size={18} />
@@ -44,7 +46,9 @@ export const AboutActions = ({
     </button>
     <button
       className={ACTION_CLASS_NAME}
-      onClick={() => copyBio(longBio)}
+      onClick={() => {
+        void copyBio(longBio);
+      }}
       type="button"
     >
       <CopyIcon className="mr-2 text-current" size={18} />

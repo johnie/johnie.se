@@ -1,15 +1,12 @@
-import { notFound } from "@tanstack/react-router";
 import { allPages } from "content-collections";
-import type { Page } from "content-collections";
 
+import { assertFound } from "@/lib/found";
 import { preloadMdx } from "@/lib/mdx-modules";
 
-export const loadPage = async (slug: string): Promise<Page> => {
+export const loadPage = async (slug: string) => {
   const page = allPages.find((entry) => entry.slug === slug);
 
-  if (!page) {
-    throw notFound();
-  }
+  assertFound(page);
 
   await preloadMdx(page.mdxPath);
 

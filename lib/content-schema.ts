@@ -7,7 +7,7 @@ export const dateSchema = z
 
 export const PostSchema = z.object({
   content: z.string(),
-  image: z.string().optional(),
+  image: z.string().trim().min(1).optional(),
   featured: z.boolean().optional().default(false),
   leading: z.boolean().optional().default(false),
   publishedAt: dateSchema,

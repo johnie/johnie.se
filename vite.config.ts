@@ -14,17 +14,18 @@ import { defineConfig } from "vite";
 const REACT_VENDOR_MODULES =
   /node_modules[\\/](?:react|react-dom|scheduler)[\\/]/u;
 
+const longLivedReactVendorChunk = {
+  name: "react-vendor",
+  test: REACT_VENDOR_MODULES,
+};
+
 export default defineConfig({
   environments: {
     client: {
       build: {
         rolldownOptions: {
           output: {
-            // React changes far less often than app code, so a separate chunk
-            // stays cached across deploys.
-            codeSplitting: {
-              groups: [{ name: "react-vendor", test: REACT_VENDOR_MODULES }],
-            },
+            codeSplitting: { groups: [longLivedReactVendorChunk] },
           },
         },
       },
