@@ -17,6 +17,8 @@ import {
 } from "@/test/helpers/local-runtime";
 import type { LocalDatabase } from "@/test/helpers/local-runtime";
 
+const isKnownSlug = (slug: string) => ["a", "b"].includes(slug);
+
 describe("View counts", () => {
   let database: LocalDatabase;
 
@@ -40,6 +42,7 @@ describe("View counts", () => {
       viewCounts: createViewCounts({
         cache: createEdgeCache(createMemoryCacheStore(now)),
         db,
+        isKnownSlug,
       }),
     };
   };
@@ -58,6 +61,15 @@ describe("View counts", () => {
     ]);
 
     await expect(viewCounts.all()).resolves.toStrictEqual({ a: 2, b: 1 });
+  });
+
+  it("ignores slugs that are not posts", async () => {
+    const { viewCounts } = setup();
+
+    await viewCounts.increment("not-a-post");
+    await viewCounts.increment("a");
+
+    await expect(viewCounts.all()).resolves.toStrictEqual({ a: 1 });
   });
 
   it("serves cached counts until the cache entry expires", async () => {
@@ -101,6 +113,7 @@ describe("View counts", () => {
     const viewCounts = createViewCounts({
       cache: createEdgeCache(createMemoryCacheStore()),
       db: undefined,
+      isKnownSlug,
     });
 
     await viewCounts.increment("a");

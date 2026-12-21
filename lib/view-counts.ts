@@ -16,16 +16,18 @@ export interface ViewCountsModule {
    * to `{}` when the database is unavailable.
    */
   all: () => Promise<ViewCounts>;
-  /** Adds one view to `slug`. Failures are logged, never thrown. */
+  /** Adds one view to `slug`; unknown slugs are ignored. Failures are logged, never thrown. */
   increment: (slug: string) => Promise<void>;
 }
 
 export const createViewCounts = ({
   cache,
   db,
+  isKnownSlug,
 }: {
   cache: EdgeCache;
   db: Database | undefined;
+  isKnownSlug: (slug: string) => boolean;
 }) => {
   const viewCounts: ViewCountsModule = {
     all: async () => {
@@ -50,7 +52,7 @@ export const createViewCounts = ({
       }
     },
     increment: async (slug) => {
-      if (!db) {
+      if (!db || !isKnownSlug(slug)) {
         return;
       }
 
