@@ -1,4 +1,25 @@
 export const REDIRECTS: ReadonlyMap<string, string> = new Map([
   ["/ai", "/writing/ai-manifesto"],
   ["/skills", "https://skills.johnie.se"],
+  ["/allaraknas.png", "/allaraknas.svg"],
+  ["/alcocheck.png", "/alcocheck.svg"],
+  ["/bambuser.png", "/bambuser.svg"],
+  ["/cloudnine.png", "/cloudnine.svg"],
+  ["/crip.png", "/crip.svg"],
+  ["/dold.png", "/dold.svg"],
+  ["/images/johnie-omni.jpg", "/images/johnie-hjelm-headshot.webp"],
+  ["/images/johnie.jpg", "/images/johnie-hjelm-headshot.webp"],
+  ["/images/writing/communication.jpg", "/images/writing/communication.webp"],
+  ["/images/writing/swe.png", "/images/writing/swe.webp"],
+  [
+    "/images/writing/the-deteriorating-developer.jpg",
+    "/images/writing/the-deteriorating-developer.webp",
+  ],
+  [
+    "/images/writing/the-deteriorating-developer.png",
+    "/images/writing/the-deteriorating-developer.webp",
+  ],
+  ["/mrgreen.png", "/mrgreen.svg"],
+  ["/opengraph-image.jpg", "/og"],
+  ["/symbio.png", "/symbio.svg"],
 ]);

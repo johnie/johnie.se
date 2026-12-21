@@ -14,4 +14,4 @@ I built this site with [TanStack Start](https://tanstack.com/start), React, Type
 
 Run `pnpm run deploy` to deploy to `johnie.se`. Run `pnpm exec cf previews deploy` to deploy a branch preview. Previews do not use production D1, so view counts and Spotify listening history are unavailable there.
 
-Keep local Spotify credentials in `.dev.vars` and production credentials in the Worker's Variables and Secrets settings.
+Copy `.dev.vars.example` to `.dev.vars` and fill in your local Spotify credentials. Keep production credentials in the Worker's Variables and Secrets settings.
