@@ -5,7 +5,7 @@ Personal site and blog for Johnie Hjelm. TanStack Start app on Cloudflare Worker
 ## Commands
 
 - `pnpm dev` - Vite dev server with the Cloudflare plugin, port 3000
-- `pnpm build` - production build to `dist/`
+- `pnpm build` - production build to `.cloudflare/output/`
 - `pnpm preview` - serve the production build locally
 - `pnpm test` - Vitest `unit` project (`test/**/*.test.ts`). Must pass before you finish
 - `pnpm test test/uses-changelog.test.ts` - single file
@@ -52,7 +52,7 @@ Need Cloudflare credentials:
 - `public/` - static assets; `public/_headers` sets Cloudflare response headers
 - `test/` - Vitest unit tests and `seo.test.mjs`
 - `scripts/` - type generation and the Spotify OAuth helper
-- `.content-collections/`, `.cloudflare/`, `dist/` - generated. Never edit
+- `.content-collections/`, `.cloudflare/` - generated. Never edit
 
 ## Code style
 

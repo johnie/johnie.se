@@ -322,27 +322,3 @@ table {
   line-height: 1.4;
   @apply text-neutral-950 dark:text-neutral-50;
 }
-
-[data-rehype-pretty-code-fragment] code {
-  @apply min-w-full rounded-none border-0 p-0 text-sm break-words;
-  counter-reset: line;
-  box-decoration-break: clone;
-}
-[data-rehype-pretty-code-fragment] .line {
-  @apply py-1;
-}
-[data-rehype-pretty-code-fragment] [data-line-numbers] > .line::before {
-  display: inline-block;
-  width: 1rem;
-  margin-right: 1rem;
-  color: gray;
-  text-align: right;
-  content: counter(line);
-  counter-increment: line;
-}
-[data-rehype-pretty-code-title] {
-  @apply rounded-t-lg border border-[#1d232d] px-4 py-3 font-mono text-xs font-medium text-neutral-200;
-}
-[data-rehype-pretty-code-title] + pre {
-  @apply mt-0 rounded-t-none border-t-0;
-}
