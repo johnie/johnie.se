@@ -11,6 +11,8 @@ export interface SongLog {
   record: (song: Song) => Promise<void>;
 }
 
+const SAME_PLAY_WINDOW = "-10 minutes";
+
 export const createSongLog = (db: Database | undefined) => {
   const songLog: SongLog = {
     latest: async () => {
@@ -42,7 +44,7 @@ export const createSongLog = (db: Database | undefined) => {
         .onConflictDoUpdate({
           set: {
             lastPlayedAt: sql`(CURRENT_TIMESTAMP)`,
-            playCount: sql`${spotify.playCount} + 1`,
+            playCount: sql`CASE WHEN ${spotify.lastPlayedAt} <= datetime('now', ${SAME_PLAY_WINDOW}) THEN ${spotify.playCount} + 1 ELSE ${spotify.playCount} END`,
           },
           target: spotify.songUrl,
         });
