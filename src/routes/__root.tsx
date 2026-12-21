@@ -17,7 +17,7 @@ import { NotFound } from "@/components/not-found";
 import { Toaster } from "@/components/ui/toast";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { CurrentYearContext } from "@/lib/current-year";
-import { getSpotifySong } from "@/lib/spotify.functions";
+import { loadSpotifySong } from "@/lib/spotify.functions";
 
 import "../styles/globals.css";
 
@@ -129,7 +129,7 @@ export const Route = createRootRoute({
     ],
   }),
   // WARNING: Workers' module-scope clock can be frozen at the Unix epoch, so read the year per request.
-  loader: () => ({ song: getSpotifySong(), year: new Date().getFullYear() }),
+  loader: () => ({ song: loadSpotifySong(), year: new Date().getFullYear() }),
   staleTime: 60_000,
   shellComponent: RootDocument,
   component: RootLayout,
