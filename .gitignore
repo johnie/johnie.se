@@ -31,7 +31,6 @@ yarn-error.log*
 *.tsbuildinfo
 .contentlayer
 .content-collections
-migrations
 
 # agents and skills
 .agents
