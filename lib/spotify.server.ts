@@ -3,6 +3,7 @@ import { createEdgeCache } from "@/lib/edge-cache";
 import { getServerEnv } from "@/lib/env.server";
 import { createNowPlaying } from "@/lib/now-playing";
 import { createSongLog } from "@/lib/song-log";
+import { readPlayback } from "@/lib/spotify-playback";
 import { requestSpotifyToken } from "@/lib/spotify-token";
 import type { SpotifyPlayer } from "@/lib/spotify-types";
 
@@ -37,11 +38,7 @@ const spotifyWebApi: SpotifyPlayer = {
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
 
-    if (response.status === 204 || response.status >= 400) {
-      return null;
-    }
-
-    return await response.json();
+    return await readPlayback(response);
   },
 };
 
