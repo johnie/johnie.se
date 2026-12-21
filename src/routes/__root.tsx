@@ -57,7 +57,7 @@ const RootLayout = () => {
             <div className="text-body mx-auto w-full px-4 md:max-w-170">
               <div className="flex min-h-dvh w-full flex-col justify-between">
                 <header className="text-body flex flex-wrap items-center justify-between gap-x-4 gap-y-6 py-8 md:py-16">
-                  <Link rel="home" to="/">
+                  <Link aria-label={`${SITE_NAME}, home`} rel="home" to="/">
                     <Logo />
                   </Link>
                   <Navigation />

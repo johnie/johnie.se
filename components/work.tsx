@@ -12,7 +12,7 @@ export const WorkExperience = () => (
           <div className="bg-muted mt-0.5 h-9 w-9 shrink-0 overflow-hidden rounded-full">
             <div className="text-muted-foreground flex h-full items-center justify-center text-sm font-semibold">
               <img
-                alt={`${work.company} logo`}
+                alt=""
                 className="h-9 w-9"
                 decoding="async"
                 height="36"
@@ -59,7 +59,6 @@ export const WorkExperience = () => (
 
       return (
         <a
-          aria-label={`${work.company}: ${work.role}`}
           className={className}
           href={work.url}
           key={work._meta.path}
