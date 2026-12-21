@@ -3,7 +3,9 @@ import { Buffer } from "node:buffer";
 import { ImageResponse } from "@cf-wasm/og/workerd";
 import { env } from "cloudflare:workers";
 
-import { SITE_NAME } from "@/lib/constants";
+import { ogTitle } from "@/lib/og-title";
+
+const CACHE_NAME = "johnie-se-og";
 
 const cachedAsset = <T,>(path: string, decode: (data: ArrayBuffer) => T) => {
   let pending: Promise<T> | undefined;
@@ -37,22 +39,40 @@ const loadBackground = cachedAsset(
   (data) => `data:image/png;base64,${Buffer.from(data).toString("base64")}`
 );
 
-export const renderOgImage = async (request: Request) => {
+const openCache = async () => {
   try {
+    return await caches.open(CACHE_NAME);
+  } catch (error) {
+    console.error("OG image cache unavailable:", error);
+
+    return null;
+  }
+};
+
+export const renderOgImage = async (request: Request) => {
+  const title = ogTitle(new URL(request.url).searchParams.get("title"));
+
+  // WARNING: Cached images outlive deploys; bump the version when the design changes.
+  const cacheKey = new Request(
+    `https://cache.johnie.se/og/v1?title=${encodeURIComponent(title)}`
+  );
+
+  try {
+    const cache = await openCache();
+    const hit = await cache?.match(cacheKey);
+
+    if (hit) {
+      const withMutableHeaders = new Response(hit.body, hit);
+
+      return withMutableHeaders;
+    }
+
     const [fontData, background] = await Promise.all([
       loadFont(request.url),
       loadBackground(request.url),
     ]);
 
-    const { searchParams } = new URL(request.url);
-    const requestedTitle = searchParams.get("title");
-
-    const postTitle =
-      requestedTitle === null || requestedTitle === ""
-        ? SITE_NAME
-        : requestedTitle;
-
-    return await ImageResponse.async(
+    const image = await ImageResponse.async(
       <div
         style={{
           alignItems: "flex-start",
@@ -82,7 +102,7 @@ export const renderOgImage = async (request: Request) => {
             whiteSpace: "pre-wrap",
           }}
         >
-          {postTitle}
+          {title}
         </div>
       </div>,
       {
@@ -94,6 +114,10 @@ export const renderOgImage = async (request: Request) => {
         width: 1920,
       }
     );
+
+    await cache?.put(cacheKey, image.clone());
+
+    return image;
   } catch (error) {
     console.error("Failed to generate OG image:", error);
 
