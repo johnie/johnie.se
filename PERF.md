@@ -65,7 +65,7 @@ Official guidance applicable to these versions:
 1. **TanStack Start — CSS Styling & Production CSS Inlining** ([CSS Styling docs](https://tanstack.com/start/latest/docs/framework/react/guide/css-styling)):
    - `src/routes/__root.tsx` used `import appCss from "../styles/globals.css?url"`, which opts out of Start's manifest-managed CSS features (static Early Hints, CSS inlining).
    - Switching to a side-effect CSS import (`import "../styles/globals.css"`) + `tanstackStart({ server: { build: { inlineCss: true } } })` embeds Start manifest-managed route CSS directly into the SSR HTML response, eliminating the render-blocking stylesheet request on first load.
-   - Verified CSP compatibility: `lib/security-headers.ts` already allows `style-src 'self' 'unsafe-inline'`.
+   - Verified CSP compatibility: `src/start.ts` already allows `style-src 'self' 'unsafe-inline'`.
 2. **TanStack Start — Early Hints / Response `Link` Headers** ([Early Hints docs](https://tanstack.com/start/latest/docs/framework/react/guide/early-hints)):
    - Documents `responseLinkHeader` and route `head().links` preloads for public, cache-stable assets.
 3. **Font Loading & CLS Prevention** (`@fontsource-variable/inter` `5.3.2`):
