@@ -307,6 +307,12 @@ describe("SEO", () => {
     assert.match(body, /Allow: \/(?:\r?\n|$)/u);
   });
 
+  it("draws a share image for an overlong title", async () => {
+    const response = await fetchPage(`/og?title=${"word%20".repeat(300)}`);
+    assert.strictEqual(response.status, 200);
+    assert.strictEqual(response.headers.get("content-type"), "image/png");
+  });
+
   it("removed TIL sitemap entries remain genuine 404s", async () => {
     const response = await fetchPage("/til/undici");
     assert.strictEqual(response.status, 404);
