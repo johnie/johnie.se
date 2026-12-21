@@ -127,13 +127,6 @@ export const Route = createRootRoute({
         href: `${SITE_URL}/feed.xml`,
       },
     ],
-    scripts: [
-      {
-        src: "https://pulse.hjelm.cloud/script.js",
-        defer: true,
-        "data-website-id": "12583e8d-e6ac-4653-83f9-a8fd899f03fb",
-      },
-    ],
   }),
   // WARNING: Workers' module-scope clock can be frozen at the Unix epoch, so read the year per request.
   loader: () => ({ song: getSpotifySong(), year: new Date().getFullYear() }),
