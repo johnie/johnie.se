@@ -4,7 +4,7 @@ import { PageTitle } from "@/components/page-title";
 import { Views } from "@/components/views";
 import { createPageHead } from "@/lib/metadata";
 import { formatDate } from "@/lib/utils";
-import { getViewCounts } from "@/lib/views.functions";
+import { loadViewCounts } from "@/lib/views.functions";
 import { writing } from "@/lib/writing";
 
 const BlogPage = () => {
@@ -61,7 +61,7 @@ const BlogPage = () => {
 };
 
 export const Route = createFileRoute("/writing/")({
-  loader: () => ({ viewCounts: getViewCounts() }),
+  loader: () => ({ viewCounts: loadViewCounts() }),
   head: () =>
     createPageHead({
       description:

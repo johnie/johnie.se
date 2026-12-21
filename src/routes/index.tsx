@@ -7,7 +7,7 @@ import { SocialLinks } from "@/components/social-links";
 import { WorkExperience } from "@/components/work";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/constants";
 import { createPageHead, serializeJsonLd } from "@/lib/metadata";
-import { getViewCounts } from "@/lib/views.functions";
+import { loadViewCounts } from "@/lib/views.functions";
 import { writing } from "@/lib/writing";
 
 const featuredPosts = writing.posts.filter((post) => post.featured);
@@ -78,7 +78,7 @@ const Home = () => {
 };
 
 export const Route = createFileRoute("/")({
-  loader: () => ({ viewCounts: getViewCounts() }),
+  loader: () => ({ viewCounts: loadViewCounts() }),
   head: () =>
     createPageHead({
       description:

@@ -6,7 +6,7 @@ import { Views } from "@/components/views";
 import { assertFound } from "@/lib/found";
 import { preloadMdx } from "@/lib/mdx-modules";
 import { cn, formatDate } from "@/lib/utils";
-import { getViewCounts, incrementView } from "@/lib/views.functions";
+import { incrementView, loadViewCounts } from "@/lib/views.functions";
 import { postHead, postJsonLd, writing } from "@/lib/writing";
 
 const recordView = async (slug: string) => {
@@ -82,7 +82,7 @@ export const Route = createFileRoute("/writing/$slug")({
 
     assertFound(post);
 
-    const viewCounts = getViewCounts();
+    const viewCounts = loadViewCounts();
     await preloadMdx(post.mdxPath);
 
     return { post, viewCounts };
